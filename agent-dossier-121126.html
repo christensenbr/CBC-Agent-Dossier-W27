@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Dossier — Career Signal Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0c0f;--bg2:#111418;--bg3:#181c22;
+  --border:#2a3040;--border2:#3a4458;
+  --green:#00e5a0;--green-dim:#00a872;--green-dark:#003d2a;
+  --amber:#f5a623;--amber-dim:#b87a1a;
+  --red:#ff4545;--red-dim:#8a1e1e;
+  --blue:#4a9eff;
+  --text:#d4dce8;--text-dim:#7a8a9e;--text-faint:#3a4a5e;
+  --mono:'Share Tech Mono',monospace;
+  --sans:'Barlow',sans-serif;
+  --cond:'Barlow Condensed',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(0,229,160,.03) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(0,229,160,.02) 40px);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0,rgba(0,0,0,.15) 1px,transparent 1px,transparent 3px);}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:3px;color:var(--green);text-transform:uppercase;}
+.topbar-title{font-family:var(--cond);font-size:18px;font-weight:700;letter-spacing:1px;color:var(--text);margin-left:16px;}
+.topbar-left{display:flex;align-items:center;}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.agent-id-display{font-family:var(--mono);font-size:12px;color:var(--green);
+  background:var(--green-dark);padding:4px 10px;border:1px solid var(--green-dim);border-radius:2px;}
+
+/* LAYOUT */
+.container{max-width:1100px;margin:0 auto;padding:32px 24px 80px;}
+
+/* ONBOARDING */
+#onboarding{max-width:520px;margin:80px auto;text-align:center;}
+.onboarding-badge{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--green);
+  border:1px solid var(--green-dim);display:inline-block;padding:4px 12px;margin-bottom:24px;}
+.onboarding-title{font-family:var(--cond);font-size:36px;font-weight:700;letter-spacing:1px;margin-bottom:12px;}
+.onboarding-sub{color:var(--text-dim);font-size:15px;line-height:1.6;margin-bottom:32px;}
+.onboarding-form{display:flex;flex-direction:column;gap:16px;text-align:left;}
+.field-label{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--text-dim);
+  text-transform:uppercase;margin-bottom:6px;}
+.field-input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  font-family:var(--mono);font-size:14px;padding:10px 14px;outline:none;transition:border-color .2s;}
+.field-input:focus{border-color:var(--green);}
+select.field-input{cursor:pointer;}
+select.field-input option{background:var(--bg3);color:var(--text);}
+
+/* BUTTONS */
+.btn-primary{background:var(--green);color:#000;font-family:var(--cond);font-size:15px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;padding:12px 24px;border:none;cursor:pointer;transition:background .15s,transform .1s;}
+.btn-primary:hover{background:#00ffb3;}
+.btn-primary:active{transform:scale(.98);}
+.btn-secondary{background:transparent;color:var(--text-dim);font-family:var(--mono);font-size:12px;
+  letter-spacing:1px;padding:8px 16px;border:1px solid var(--border2);cursor:pointer;transition:border-color .2s,color .2s;}
+.btn-secondary:hover{border-color:var(--text-dim);color:var(--text);}
+.btn-secondary:disabled{opacity:.3;cursor:not-allowed;}
+.btn-danger{background:transparent;color:var(--red-dim);font-family:var(--mono);font-size:10px;
+  letter-spacing:1px;padding:5px 12px;border:1px solid var(--red-dim);cursor:pointer;transition:all .2s;}
+.btn-danger:hover{background:var(--red-dim);color:var(--text);}
+.btn-warn{background:transparent;color:var(--amber);font-family:var(--mono);font-size:10px;
+  letter-spacing:1px;padding:5px 12px;border:1px solid var(--amber-dim);cursor:pointer;transition:all .2s;}
+.btn-warn:hover{background:rgba(245,166,35,.15);}
+.btn-signout{background:transparent;color:var(--text-faint);font-family:var(--mono);font-size:10px;
+  letter-spacing:1px;padding:5px 12px;border:1px solid var(--text-faint);cursor:pointer;transition:all .2s;}
+.btn-signout:hover{border-color:var(--text-dim);color:var(--text);}
+
+/* TIMELINE */
+.timeline{display:flex;margin-bottom:32px;position:relative;}
+.timeline::before{content:'';position:absolute;top:20px;left:0;right:0;height:1px;background:var(--border);z-index:0;}
+.cp-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;z-index:1;cursor:pointer;}
+.cp-dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--border2);background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--text-dim);transition:all .3s;}
+.cp-item.done .cp-dot{border-color:var(--green);color:var(--green);background:var(--green-dark);box-shadow:0 0 12px rgba(0,229,160,.3);}
+.cp-item.active .cp-dot{border-color:var(--amber);color:var(--amber);background:rgba(245,166,35,.1);
+  box-shadow:0 0 12px rgba(245,166,35,.3);animation:pulse-amber 2s infinite;}
+.cp-item.locked .cp-dot{opacity:.4;}
+.cp-item.viewing .cp-dot{box-shadow:0 0 0 3px rgba(74,158,255,.4);}
+@keyframes pulse-amber{0%,100%{box-shadow:0 0 8px rgba(245,166,35,.3);}50%{box-shadow:0 0 20px rgba(245,166,35,.6);}}
+.cp-label{font-family:var(--cond);font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--text-dim);text-align:center;max-width:90px;}
+.cp-item.done .cp-label{color:var(--green-dim);}
+.cp-item.active .cp-label{color:var(--amber);}
+.cp-week{font-family:var(--mono);font-size:9px;color:var(--text-faint);text-align:center;}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr;}}
+
+/* PANEL */
+.panel{background:var(--bg2);border:1px solid var(--border);padding:24px;}
+.panel-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.panel-badge{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--amber);
+  border:1px solid var(--amber-dim);padding:3px 8px;background:rgba(245,166,35,.08);}
+.panel-badge.green{color:var(--green);border-color:var(--green-dim);background:rgba(0,229,160,.08);}
+.panel-badge.blue{color:var(--blue);border-color:rgba(74,158,255,.4);background:rgba(74,158,255,.08);}
+.panel-title{font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:.5px;}
+
+/* FORM */
+.cp-context{background:var(--bg3);border-left:2px solid var(--amber);padding:12px 16px;
+  margin-bottom:24px;font-size:13px;color:var(--text-dim);line-height:1.6;}
+.cp-context.filed{border-color:var(--green-dim);}
+.question-block{margin-bottom:28px;}
+.q-text{font-size:14px;font-weight:500;color:var(--text);margin-bottom:12px;line-height:1.5;}
+.q-text.dim{color:var(--text-dim);}
+.scale-wrap{display:flex;flex-direction:column;gap:6px;}
+.scale-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:.5px;gap:12px;margin-bottom:2px;}
+.scale-label-lo{text-align:left;max-width:45%;line-height:1.3;}
+.scale-label-hi{text-align:right;max-width:45%;line-height:1.3;}
+.scale-buttons{display:flex;gap:4px;}
+.scale-btn{flex:1;height:36px;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text-dim);font-family:var(--mono);font-size:13px;cursor:pointer;transition:all .15s;}
+.scale-btn:hover:not(:disabled){border-color:var(--amber);color:var(--amber);}
+.scale-btn.selected{background:var(--amber);border-color:var(--amber);color:#000;font-weight:700;}
+.scale-btn.selected-filed{background:rgba(0,229,160,.15);border-color:var(--green-dim);color:var(--green);}
+.field-textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  font-family:var(--sans);font-size:13px;padding:12px 14px;outline:none;resize:vertical;min-height:90px;
+  transition:border-color .2s;line-height:1.6;}
+.field-textarea:focus{border-color:var(--amber);}
+
+/* NAV ROW */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:8px;}
+
+/* SECTION DIVIDER */
+.section-divider{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--text-faint);
+  text-transform:uppercase;margin:20px 0 14px;display:flex;align-items:center;gap:12px;}
+.section-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* LOCKED */
+.locked-view{padding:40px 20px;text-align:center;color:var(--text-faint);}
+.locked-text{font-family:var(--mono);font-size:11px;letter-spacing:2px;margin-top:12px;}
+
+/* SIGNAL PANEL */
+.signal-intro{font-size:12px;color:var(--text-dim);margin-bottom:16px;line-height:1.6;}
+.no-signal{text-align:center;padding:40px 20px;color:var(--text-faint);}
+.no-signal-icon{font-size:32px;margin-bottom:12px;opacity:.4;}
+.no-signal-text{font-family:var(--mono);font-size:12px;letter-spacing:1px;}
+
+/* MAJOR CARDS */
+.major-card{margin-bottom:12px;border:1px solid var(--border);background:var(--bg3);transition:opacity .3s;}
+.major-card.ruled-out{opacity:.55;}
+.major-header{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;}
+.major-header:hover{background:rgba(255,255,255,.02);}
+.expand-caret{font-size:10px;color:var(--text-faint);transition:transform .2s;margin-left:2px;user-select:none;transform:rotate(90deg);}
+.major-card.collapsed .expand-caret{transform:rotate(0deg);}
+.major-name{font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:.5px;min-width:110px;}
+.major-score-bar{flex:1;height:6px;background:var(--border);overflow:hidden;}
+.major-score-fill{height:100%;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.fill-low{background:var(--text-faint);}
+.fill-mid{background:var(--amber-dim);}
+.fill-high{background:var(--green);}
+.major-pct{font-family:var(--mono);font-size:11px;color:var(--text-dim);min-width:34px;text-align:right;}
+.sig-badge{font-family:var(--mono);font-size:9px;padding:2px 6px;letter-spacing:1px;white-space:nowrap;}
+.sig-strong{background:var(--green-dark);color:var(--green);border:1px solid var(--green-dim);}
+.sig-moderate{background:rgba(245,166,35,.1);color:var(--amber);border:1px solid var(--amber-dim);}
+.sig-weak{background:rgba(58,74,94,.3);color:var(--text-faint);border:1px solid var(--border);}
+.sig-ruled{background:var(--red-dim);color:var(--red);border:1px solid var(--red);}
+
+/* EMPHASES */
+.major-emphases{padding:0 14px 10px;display:block;}
+.major-card.collapsed .major-emphases{display:none;}
+.emphasis-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);}
+.emphasis-name{font-size:12px;color:var(--text-dim);flex:1;}
+.emphasis-bar{width:70px;height:4px;background:var(--border);overflow:hidden;}
+.emphasis-fill{height:100%;background:var(--green-dim);transition:width .8s;}
+.career-examples{font-size:11px;color:var(--text-faint);margin-top:2px;font-style:italic;padding-left:0;}
+
+/* RULE OUT ROW */
+.rule-row{padding:8px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.rule-hint{font-size:11px;font-family:var(--mono);flex:1;}
+.rule-hint.warn{color:var(--amber);}
+.rule-hint.muted{color:var(--text-faint);}
+.btn-rule{background:transparent;color:var(--red);font-family:var(--mono);font-size:10px;
+  letter-spacing:1px;padding:4px 10px;border:1px solid var(--red);cursor:pointer;transition:all .15s;}
+.btn-rule:hover{background:var(--red);color:#fff;}
+.btn-reinstate{background:rgba(245,166,35,.12);color:var(--amber);font-family:var(--mono);font-size:11px;
+  font-weight:700;letter-spacing:1px;padding:5px 12px;border:1px solid var(--amber-dim);cursor:pointer;transition:all .2s;}
+.btn-reinstate:hover{background:rgba(245,166,35,.25);border-color:var(--amber);}
+
+/* HISTORY */
+.history-item{background:var(--bg3);border:1px solid var(--border);padding:14px;margin-bottom:12px;}
+.history-cp-label{font-family:var(--cond);font-size:13px;font-weight:700;color:var(--green-dim);
+  letter-spacing:.5px;margin-bottom:6px;}
+.history-note{font-size:12px;color:var(--text-dim);line-height:1.6;font-style:italic;}
+
+/* STATUS BAR */
+.status-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);
+  padding:6px 24px;display:flex;align-items:center;gap:24px;font-family:var(--mono);font-size:10px;color:var(--text-faint);z-index:100;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.mc-btn{width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text-dim);font-family:var(--sans);font-size:13px;padding:10px 14px;
+  cursor:pointer;transition:all .15s;margin-bottom:4px;border-radius:2px;}
+.mc-btn:hover:not(:disabled){border-color:var(--amber);color:var(--amber);}
+.mc-btn.selected{background:rgba(0,229,160,.1);border-color:var(--green-dim);color:var(--green);}
+.mc-btn[data-none="true"]{border-style:dashed;color:var(--text-faint);}
+.mc-btn[data-none="true"].selected{background:rgba(255,69,69,.1);border-color:var(--red);color:var(--red);}
+.mc-label{font-size:11px;font-family:var(--mono);color:var(--text-faint);letter-spacing:1px;margin-bottom:8px;}
+
+.emphasis-row-wrap{border-top:1px solid var(--border);}
+.emphasis-row-wrap.emp-ruled .emphasis-name{color:var(--text-faint);text-decoration:line-through;}
+.emphasis-row-wrap.emp-ruled .emphasis-fill{background:var(--text-faint) !important;}
+.emphasis-row-wrap.emp-ruled .emp-pct{color:var(--text-faint);}
+.emp-rule-btn{background:transparent;color:var(--text-faint);font-family:var(--mono);font-size:9px;
+  letter-spacing:1px;padding:2px 7px;border:1px solid var(--text-faint);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.emp-rule-btn:hover{border-color:var(--red);color:var(--red);}
+.emp-reinstate-btn{background:transparent;color:var(--amber);font-family:var(--mono);font-size:9px;
+  letter-spacing:1px;padding:2px 7px;border:1px solid var(--amber-dim);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.emp-reinstate-btn:hover{background:rgba(245,166,35,.15);}
+.emp-ruled-badge{font-family:var(--mono);font-size:9px;color:var(--red-dim);letter-spacing:1px;padding:1px 5px;
+  border:1px solid var(--red-dim);background:rgba(255,69,69,.06);}
+</style>
+
+  <!-- Firebase SDK v12.14.0 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCcNF_o5rvg84ISdIINJzeqAdByNJzX_NE",
+      authDomain: "cbc-agent-dossier.firebaseapp.com",
+      projectId: "cbc-agent-dossier",
+      storageBucket: "cbc-agent-dossier.firebasestorage.app",
+      messagingSenderId: "655895514763",
+      appId: "1:655895514763:web:4cc7a694d5a5584f254e8e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window._db = db;
+    window._fsDoc = doc;
+    window._fsGetDoc = getDoc;
+    window._fsSetDoc = setDoc;
+    window._fsCollection = collection;
+    window._fsGetDocs = getDocs;
+    window._firebaseReady = true;
+
+    async function loadConfig() {
+      try {
+        const configSnap = await getDoc(doc(db, 'config', 'winter2027'));
+        if (configSnap.exists()) {
+          window._appConfig = configSnap.data();
+        } else {
+          window._appConfig = {
+            semester: 'winter2027',
+            instructorPassword: 'Ethan-Hunt-BYUI151',
+            sections: ['Section 1 - MWF 9:00am','Section 2 - MWF 10:15am','Section 3 - MWF 11:30am']
+          };
+        }
+      } catch(e) {
+        window._appConfig = {
+          semester: 'winter2027',
+          instructorPassword: 'Ethan-Hunt-BYUI151',
+          sections: ['Section 1 - MWF 9:00am','Section 2 - MWF 10:15am','Section 3 - MWF 11:30am']
+        };
+      }
+      window._configReady = true;
+      if (window._onConfigReady) window._onConfigReady();
+    }
+    loadConfig();
+  </script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">CBC &middot; BYUI 151 Mission Impossible</div>
+    <div class="topbar-title">AGENT DOSSIER</div>
+  </div>
+  <div class="topbar-right" id="topbar-right">
+    <span id="topbar-agent-label" style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">AWAITING AGENT IDENTIFICATION</span>
+  </div>
+</div>
+
+<div id="onboarding" style="display:none;">
+  <div class="onboarding-badge">CLASSIFICATION: STUDENT ACCESS</div>
+  <div class="onboarding-title">Initialize Your Dossier</div>
+  <div class="onboarding-sub">This tool tracks what you discover about yourself throughout the semester. Complete each section after the assigned checkpoint. Over time, it builds a signal pointing toward which major and career path fits you best.</div>
+  <div class="onboarding-form">
+    <div>
+      <div class="field-label">Agent Name (First + Last)</div>
+      <input type="text" class="field-input" id="agent-name" placeholder="e.g. Jane Smith" autocomplete="name">
+    </div>
+    <div>
+      <div class="field-label">BYUI Email</div>
+      <input type="email" class="field-input" id="agent-id" placeholder="e.g. smithj1@byui.edu" autocomplete="email">
+    </div>
+    <div>
+      <div class="field-label">Section</div>
+      <select class="field-input" id="agent-section">
+        <option value="" disabled selected>Select your section...</option>
+        <option value="Section 1 - MWF 9:00am">Section 1 &mdash; MWF 9:00am</option>
+        <option value="Section 2 - MWF 10:15am">Section 2 &mdash; MWF 10:15am</option>
+        <option value="Section 3 - MWF 11:30am">Section 3 &mdash; MWF 11:30am</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="btn-activate">ACTIVATE DOSSIER</button>
+    <div id="onboarding-error" style="color:var(--red);font-family:var(--mono);font-size:11px;display:none;margin-top:-8px;"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+  <div class="container">
+    <div class="timeline" id="timeline"></div>
+    <div class="main-grid">
+      <div id="left-panel"></div>
+      <div>
+        <div class="panel" id="signal-panel">
+          <div class="panel-header">
+            <span class="panel-badge green">LIVE SIGNAL</span>
+            <span class="panel-title">Career Path Intelligence</span>
+          </div>
+          <div id="signal-content"></div>
+        </div>
+        <div id="history-panel" style="margin-top:20px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Instructor Login Modal -->
+<div id="instructor-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;">
+  <div style="background:var(--bg2);border:1px solid var(--border2);padding:32px;max-width:380px;width:90%;">
+    <div style="font-family:var(--cond);font-size:18px;font-weight:700;margin-bottom:8px;">Instructor Access</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:20px;">Enter the instructor password to access export tools.</div>
+    <div class="field-label">Password</div>
+    <input type="password" class="field-input" id="instructor-pw" placeholder="Instructor password" style="margin-bottom:12px;">
+    <div id="instructor-error" style="color:var(--red);font-family:var(--mono);font-size:11px;display:none;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-primary" onclick="submitInstructorLogin()">ENTER</button>
+      <button class="btn-secondary" onclick="closeInstructorModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Panel -->
+<div id="export-panel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-start;justify-content:center;padding-top:60px;">
+  <div style="background:var(--bg2);border:1px solid var(--border2);padding:32px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;">
+    <div style="font-family:var(--cond);font-size:18px;font-weight:700;margin-bottom:4px;">Instructor Export</div>
+    <div id="export-semester-label" style="font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:20px;"></div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="exportCSV()">&#8681; EXPORT CSV</button>
+      <button class="btn-secondary" onclick="closeExportPanel()">CLOSE</button>
+    </div>
+    <div id="export-status" style="font-family:var(--mono);font-size:12px;color:var(--text-dim);"></div>
+    <div id="export-preview" style="margin-top:16px;font-size:12px;color:var(--text-dim);"></div>
+  </div>
+</div>
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>MISSION: IMPOSSIBLE &mdash; Career Discovery Protocol</span>
+  <span id="status-data">LOCAL STORAGE ACTIVE</span>
+  <span id="status-cp">CHECKPOINT: &mdash;</span>
+</div>
+
+<script type="application/json" id="app-data">
+{"majors":[{"id":"accounting","name":"Accounting","emphases":[{"id":"fin_accounting","name":"Financial Accounting","careers":["CPA","Auditor","Controller","Tax Analyst"]},{"id":"tax","name":"Tax Accounting","careers":["Tax Advisor","IRS Agent","Estate Planner"]}]},{"id":"business_management","name":"Business Management","emphases":[{"id":"mgt_admin","name":"Management & Administration","careers":["Operations Mgr","General Mgr","Project Mgr"]},{"id":"hr","name":"HR & Leadership","careers":["HR Manager","Talent Dev","Org Consultant"]},{"id":"small_biz","name":"Entrepreneurship","careers":["Startup Founder","Business Owner","Franchise Op"]},{"id":"healthcare_admin","name":"Healthcare Administration","careers":["Hospital Admin","Healthcare Ops Mgr","Clinic Director"]},{"id":"mis","name":"Management Information Systems","careers":["Systems Analyst","IT Business Analyst","Database Administrator","IT Project Coordinator"]}]},{"id":"communication","name":"Communication","emphases":[{"id":"comm_general","name":"Communication Theory","careers":["Corporate Communicator","Spokesperson","Comm Researcher"]},{"id":"advertising","name":"Advertising","careers":["Media Buyer","Ad Strategist","Brand Planner","Campaign Manager"]},{"id":"pr","name":"Public Relations","careers":["PR Manager","Brand Strategist","Crisis Comm"]},{"id":"video","name":"Video Production","careers":["Videographer","Video Editor","Content Producer"]},{"id":"multimedia_creation","name":"Multimedia Creation","careers":["Multimedia Producer","Digital Storyteller","Content Creator","Visual Designer"]}]},{"id":"economics","name":"Economics","emphases":[{"id":"econ","name":"Economics","careers":["Economic Analyst","Policy Researcher","Gov Economist"]},{"id":"fin_econ","name":"Financial Economics","careers":["Financial Analyst","Risk Analyst","Economist"]},{"id":"agribiz","name":"Agribusiness","careers":["Agricultural Economist","Farm Manager","Commodity Trader"]}]},{"id":"finance","name":"Finance","emphases":[{"id":"corp_fin","name":"Corporate Finance","careers":["CFO","Finance Manager","Treasury Analyst"]},{"id":"biz_analytics","name":"Business Analytics","careers":["Data Analyst","BI Analyst","Analytics Manager"]},{"id":"investment","name":"Asset Mgmt / I-Banking","careers":["Investment Banker","Portfolio Manager","Equity Analyst"]},{"id":"wealth_mgmt","name":"Wealth Mgmt / Financial Planning","careers":["Financial Planner","Wealth Advisor","Retirement Spec"]},{"id":"sup_chain","name":"Supply Chain Management","careers":["Supply Chain Analyst","Logistics Mgr","Procurement"]}]},{"id":"marketing","name":"Marketing","emphases":[{"id":"dig_mktg","name":"Digital Marketing","careers":["Digital Mktg Mgr","SEO Specialist","Paid Media Analyst"]},{"id":"prof_selling","name":"Professional Selling","careers":["Account Executive","Sales Mgr","Biz Dev Rep"]},{"id":"mktg_general","name":"Marketing Management","careers":["Brand Manager","Marketing Director","Product Marketer"]},{"id":"cat_mgmt","name":"Category Management & Merchandising","careers":["Merchant","Buyer","Category Manager","CPG Sales"]},{"id":"content_creation","name":"Content Creation","careers":["Content Creator","Content Marketing Coordinator","Social Media Coordinator","Video Production Asst"]},{"id":"mktg_entrepreneurship","name":"Entrepreneurship","careers":["Founder / Co-Founder","E-commerce Store Owner","Growth Marketing Associate","Freelance Mktg Consultant"]}]}],"checkpoints":[{"id":"cp1","number":1,"label":"Checkpoint 1","week":"End of Week 4","context":"You've just completed the first four weeks: the Paperclip trading challenge (including your social media post), the Stock Picking setup, and the Potato Harvest. Answer based on what you've experienced so far.","freeText":"What moment from these first four weeks — even a small one — felt the most natural to you? What were you doing when time seemed to pass quickly?","questions":[{"id":"cp1_q1","text":"When working on the Paperclip trading challenge, how energized did you feel when trying to persuade someone to make a trade?","neg_signal":true,"low":"Drained / uncomfortable","high":"Lit up / wanted more","weights":{"mgt_admin":1,"small_biz":3,"comm_general":2,"advertising":2,"pr":1,"prof_selling":3,"mktg_general":2,"cat_mgmt":2,"mktg_entrepreneurship":3}},{"id":"cp1_q2","text":"When working on the Paperclip challenge, how energized did you feel about the challenge to reach a goal that wasn't entirely in your control?","neg_signal":true,"low":"Felt mostly burdened that I had to do something I didn't want to do","high":"Felt mostly excited about taking on the challenge","weights":{"small_biz":3,"advertising":1,"dig_mktg":1,"prof_selling":3,"mktg_general":1,"cat_mgmt":2,"mktg_entrepreneurship":3}},{"id":"cp1_q3","text":"When posting about your Paperclip challenge on social media, how excited would you be to craft the post — caption, angle, creative hook?","neg_signal":true,"low":"Would just get it done","high":"Would genuinely enjoy creating it","weights":{"comm_general":1,"advertising":2,"pr":2,"multimedia_creation":2,"dig_mktg":3,"mktg_general":2,"content_creation":3,"mktg_entrepreneurship":1}},{"id":"cp1_q4","text":"How much did you enjoy researching which companies to pick for the Stock Picking challenge?","neg_signal":false,"low":"Tedious / got through it","high":"Genuinely interesting / wanted to dig deeper","weights":{"fin_accounting":1,"econ":2,"fin_econ":3,"corp_fin":2,"biz_analytics":1,"investment":3,"wealth_mgmt":1}},{"id":"cp1_q5","text":"How interested were you in tracking the financial side — what things were worth, profit potential, keeping accurate records?","neg_signal":true,"low":"Not my thing","high":"Found it satisfying and important","weights":{"fin_accounting":3,"tax":2,"mgt_admin":1,"mis":1,"fin_econ":2,"corp_fin":2,"biz_analytics":2,"investment":2,"cat_mgmt":1}},{"id":"cp1_q6","text":"How much did you enjoy learning about personal financial planning principles as part of the Stock Picking challenge?","neg_signal":true,"low":"Not that interesting to me","high":"Loved It","weights":{"fin_accounting":1,"tax":1,"wealth_mgmt":3}},{"id":"cp1_q7","text":"During the Potato Harvest, how engaged were you when learning about and analyzing operational data — yields, machinery costs, land values, efficiency numbers?","neg_signal":false,"low":"Felt lost or uninterested","high":"Wanted to understand every number","weights":{"fin_accounting":2,"mis":2,"econ":2,"fin_econ":1,"agribiz":3,"corp_fin":2,"biz_analytics":3,"sup_chain":2,"cat_mgmt":1}},{"id":"cp1_q8","text":"How interesting did you find the behind-the-scenes of running a farm — staffing, process flow, logistics, making it run efficiently?","neg_signal":false,"low":"Not particularly interesting","high":"Genuinely fascinating","weights":{"mgt_admin":3,"small_biz":2,"healthcare_admin":1,"mis":2,"agribiz":2,"biz_analytics":1,"sup_chain":3}},{"id":"cp1_q9","text":"How did you like learning about how to make money as a farmer? (the impact of weather, technology investments, timing, competition, etc.)","neg_signal":false,"low":"Not particularly interesting","high":"Genuinely fascinating","weights":{"fin_accounting":1,"mgt_admin":1,"small_biz":1,"econ":1,"agribiz":3,"investment":1,"wealth_mgmt":1,"cat_mgmt":1,"mktg_entrepreneurship":1}},{"id":"cp1_q10","text":"Which part of the Potato Harvest Challenge felt most like your kind of work?","neg_signal":false,"is_mc":true,"select_one":true,"options":[{"text":"Strategy — Thinking through the big picture approach to running the farm","is_none":false,"weights":{"mgt_admin":2,"small_biz":1,"healthcare_admin":1,"econ":3,"fin_econ":2,"corp_fin":2,"mktg_general":1,"mktg_entrepreneurship":1}},{"text":"Finance / Investment — Analyzing the numbers, land values, and investment cases","is_none":false,"weights":{"fin_accounting":1,"econ":2,"fin_econ":3,"corp_fin":3,"investment":3,"wealth_mgmt":1}},{"text":"Operations — Driving efficiencies to improve how things are done","is_none":false,"weights":{"mgt_admin":1,"mis":2,"agribiz":1,"sup_chain":3}},{"text":"Agriculture — Doing something directly related to farming","is_none":false,"weights":{"agribiz":3}},{"text":"None of the Above","is_none":true,"weights":{"econ":-1,"fin_econ":-1,"agribiz":-1,"sup_chain":-1}}]}]},{"id":"cp2","number":2,"label":"Checkpoint 2","week":"End of Week 8","context":"You've now launched your group business (pooling money, Wave Accounting, your first sales) and completed the planning phases for both the Advertising Challenge and the Data Detective Challenge. Answer based on what you've experienced across all of them.","freeText":"After 8 weeks, what kind of work do you find yourself thinking about outside of class? Is there anything you've done that made you think 'I could see myself doing this for real'?","questions":[{"id":"cp2_q1","text":"In the Paperclip challenge, how did you feel about the challenge to use the money you pooled together to make more money?","neg_signal":false,"low":"Too ambiguous. I prefer having clearer instructions to follow","high":"Loved the freedom to do whatever we wanted","weights":{"small_biz":3,"prof_selling":1,"mktg_general":1,"mktg_entrepreneurship":3}},{"id":"cp2_q2","text":"During the last few weeks, you transitioned from working independently to working as a group on your business and on your Advertising and Data challenges. Do you prefer working in groups?","neg_signal":true,"low":"Strong preference to work on own","high":"Strong preference to work in groups","weights":{"INVERT:fin_accounting":1,"INVERT:tax":1,"mgt_admin":1,"hr":3,"small_biz":1,"healthcare_admin":3,"INVERT:video":1,"INVERT:fin_econ":1,"INVERT:wealth_mgmt":1,"mktg_entrepreneurship":1}},{"id":"cp2_q3","text":"How much did you enjoy the process of building your business from scratch — coming up with the idea, figuring out how to make money, and getting your first sale?","neg_signal":true,"low":"Stressful and not my kind of work","high":"Energizing — I loved the challenge of making it real","weights":{"mgt_admin":1,"small_biz":3,"healthcare_admin":1,"prof_selling":1,"mktg_general":2,"mktg_entrepreneurship":3}},{"id":"cp2_q4","text":"How have you liked using Wave Accounting Software to keep track of your business transactions?","neg_signal":true,"low":"Hated it. Way too tedious","high":"Loved it. Being precise creates clarity I appreciate","weights":{"fin_accounting":3,"tax":2,"mis":2,"fin_econ":1}},{"id":"cp2_q5","text":"When comparing your business forecast to your actual results, how engaged were you in understanding the gap — what worked, what didn't, and why?","neg_signal":true,"low":"Not particularly interesting","high":"Fascinating — I wanted to understand every number","weights":{"fin_accounting":2,"tax":1,"mgt_admin":2,"small_biz":2,"mis":1,"fin_econ":1,"corp_fin":3,"biz_analytics":3,"cat_mgmt":1,"mktg_entrepreneurship":1}},{"id":"cp2_q6","text":"In planning your Advertising campaign — choosing the target, defining the audience, designing the strategy — how much did the strategic thinking energize you?","neg_signal":true,"low":"Just wanted to get to execution","high":"The strategy was the most satisfying part","weights":{"mgt_admin":2,"small_biz":1,"healthcare_admin":1,"advertising":2,"pr":2,"biz_analytics":1,"dig_mktg":1,"mktg_general":3,"cat_mgmt":1,"mktg_entrepreneurship":2}},{"id":"cp2_q7","text":"How much did you enjoy the customer interviews — talking to real people, listening for insight, understanding what motivates them?","neg_signal":true,"low":"Awkward and draining","high":"Fascinating — I wanted to keep going","weights":{"mgt_admin":1,"hr":2,"small_biz":1,"healthcare_admin":1,"comm_general":2,"advertising":1,"pr":2,"biz_analytics":1,"wealth_mgmt":2,"prof_selling":3,"mktg_general":3,"cat_mgmt":1,"mktg_entrepreneurship":2}},{"id":"cp2_q8","text":"For the Data Detective challenge — finding something to improve, designing data collection, building the framework — how much did that structured problem-solving appeal to you?","neg_signal":true,"low":"Too abstract / prefer doing over planning","high":"I liked building the framework and the rigor","weights":{"mgt_admin":3,"small_biz":2,"mis":3,"econ":2,"corp_fin":1,"biz_analytics":3,"sup_chain":1,"cat_mgmt":3,"mktg_entrepreneurship":1}},{"id":"cp2_q9","text":"How comfortable are you working with data tools — spreadsheets, observation logs, tracking systems? Does structured data feel natural?","neg_signal":true,"low":"I prefer the people / ideas side","high":"Give me a spreadsheet and I'm happy","weights":{"fin_accounting":2,"tax":1,"mgt_admin":1,"mis":3,"advertising":1,"econ":2,"fin_econ":2,"corp_fin":2,"biz_analytics":3,"dig_mktg":1,"cat_mgmt":3}},{"id":"cp2_q10","text":"On Stock Picking: how much do you enjoy tracking your stocks week to week and thinking about WHY prices moved?","neg_signal":true,"low":"Feels like homework","high":"One of the first things I check","weights":{"econ":1,"fin_econ":3,"corp_fin":2,"biz_analytics":1,"investment":3,"wealth_mgmt":1}}]},{"id":"cp3","number":3,"label":"Checkpoint 3","week":"End of Week 12","context":"You've completed or nearly completed the Advertising Challenge, the Data Detective Challenge, your group business, and Stock Picking. Answer based on the full execution experience.","freeText":"You've now run a business, an advertising campaign, and a data project for a real client. What role on a real business team can you picture yourself in — and what specifically clicked? Don't overthink it — what's your gut instinct right now?","questions":[{"id":"cp3_q1","text":"When you thought about the creative side of advertising — visuals, copy, design, video — how excited did you feel about producing that content?","neg_signal":true,"low":"Would rather someone else handle that","high":"That's exactly the kind of work I want to do","weights":{"advertising":2,"pr":1,"video":3,"multimedia_creation":3,"dig_mktg":3,"mktg_general":2,"content_creation":3,"mktg_entrepreneurship":1}},{"id":"cp3_q2","text":"Now that you've run your campaign in the real world, how satisfying was it to see your marketing have actual impact (or troubleshoot why it didn't)?","neg_signal":true,"low":"The results weren't what motivated me","high":"Seeing the impact was incredibly satisfying","weights":{"small_biz":1,"advertising":3,"pr":2,"multimedia_creation":1,"biz_analytics":1,"dig_mktg":2,"prof_selling":1,"mktg_general":3,"cat_mgmt":1,"content_creation":2,"mktg_entrepreneurship":2}},{"id":"cp3_q3","text":"On the Data Detective side — collecting observations, organizing data, seeing patterns emerge — how much did you enjoy that detective work?","neg_signal":true,"low":"Felt tedious or unclear","high":"I genuinely liked finding the patterns","weights":{"tax":1,"mgt_admin":2,"mis":2,"econ":3,"fin_econ":2,"corp_fin":1,"biz_analytics":3,"cat_mgmt":3}},{"id":"cp3_q4","text":"How much do you enjoy using data to create a story that leads to recommendations?","neg_signal":true,"low":"I don't like digging for insights in data","high":"I love uncovering insights and putting together a compelling story","weights":{"mgt_admin":1,"healthcare_admin":1,"mis":1,"comm_general":1,"advertising":2,"pr":1,"multimedia_creation":1,"biz_analytics":3,"sup_chain":2,"mktg_general":2,"cat_mgmt":3,"content_creation":1}},{"id":"cp3_q5","text":"How much did you enjoy being the person who communicates the story — presenting to the client, pitching the campaign, explaining findings?","neg_signal":true,"low":"Prefer the work behind the scenes","high":"I love being the one who presents and persuades","weights":{"mgt_admin":2,"hr":1,"healthcare_admin":2,"comm_general":3,"advertising":2,"pr":3,"multimedia_creation":1,"prof_selling":3,"mktg_general":2,"content_creation":1,"mktg_entrepreneurship":1}},{"id":"cp3_q6","text":"When your team needed to make a decision, how did it feel to be the one driving the analysis and recommendation?","neg_signal":true,"low":"Preferred to let others lead","high":"Stepped up / felt confident","weights":{"mgt_admin":3,"hr":2,"small_biz":2,"healthcare_admin":2,"advertising":1,"econ":1,"agribiz":1,"corp_fin":2,"biz_analytics":2,"mktg_general":1,"cat_mgmt":2,"mktg_entrepreneurship":1}},{"id":"cp3_q7","text":"To what extent does the competitive nature of seeing leaderboards in the Stock Picking and Paperclip challenges motivate you?","neg_signal":false,"low":"De-motivating. I don't like comparing my results to others","high":"Very motivating. I love competition","weights":{"mgt_admin":2,"small_biz":3,"corp_fin":1,"biz_analytics":1,"investment":1,"wealth_mgmt":1,"dig_mktg":1,"prof_selling":3,"cat_mgmt":1,"mktg_entrepreneurship":3}},{"id":"cp3_q8","text":"Based on your exposure to Bloomberg terminals, how appealing is the idea of researching real-time information to make good investments?","neg_signal":true,"low":"Too tedious","high":"Very appealing","weights":{"fin_accounting":1,"tax":1,"econ":1,"fin_econ":3,"corp_fin":1}},{"id":"cp3_q9","text":"How has the Stock Picking challenge felt at this point in the semester — more interested in finance and markets than expected, or less?","neg_signal":true,"low":"Less interested than I thought","high":"More interested — want to learn more","weights":{"fin_accounting":1,"econ":1,"fin_econ":3,"corp_fin":2,"biz_analytics":1,"investment":3,"wealth_mgmt":1}},{"id":"cp3_q10","text":"To what extent did you like creating/managing equity stakes throughout the Paperclip/Business Creation challenge and distributing assets based on equity at the end?","neg_signal":true,"low":"Didn't seem fair","high":"Loved it. That's how capitalism should work","weights":{"fin_accounting":1,"small_biz":2,"fin_econ":3,"corp_fin":1,"investment":3,"mktg_entrepreneurship":1}},{"id":"cp3_q11","text":"When things didn't go according to plan during your business or client work, how did you respond — frustrated and stuck, or energized and jumped into fixing it?","neg_signal":false,"low":"Frustrated and stuck","high":"Energized by the problem — jumped into fixing it","weights":{"mgt_admin":2,"hr":1,"small_biz":3,"mis":1,"advertising":1,"biz_analytics":1,"mktg_general":2,"cat_mgmt":1,"mktg_entrepreneurship":3}},{"id":"cp3_q12","text":"When reviewing your Wave financial statements and final business results, how satisfying was it to see the numbers tell the story of what your business actually did?","neg_signal":true,"low":"Tedious — I just wanted it to be over","high":"Incredibly satisfying — the numbers made it real","weights":{"fin_accounting":3,"tax":2,"mgt_admin":2,"small_biz":2,"mis":1,"fin_econ":1,"corp_fin":3,"biz_analytics":1,"mktg_entrepreneurship":1}},{"id":"cp3_q13","text":"How much did you enjoy working directly with a real client — understanding their situation, asking questions, designing a solution for their specific problem?","neg_signal":true,"low":"Prefer working without a client depending on me","high":"That's exactly the kind of work I want to do","weights":{"hr":1,"small_biz":2,"comm_general":2,"advertising":2,"pr":3,"multimedia_creation":1,"prof_selling":3,"mktg_general":2,"cat_mgmt":1,"content_creation":1,"mktg_entrepreneurship":2}},{"id":"cp3_q14","text":"Which part of the Paperclip Challenge felt most like your kind of work?","neg_signal":false,"is_mc":true,"select_one":true,"options":[{"text":"Making trades for things with increasing value","is_none":false,"weights":{"small_biz":1,"prof_selling":3,"mktg_entrepreneurship":1}},{"text":"Creating a Social Media post to share your successes","is_none":false,"weights":{"comm_general":1,"advertising":2,"pr":1,"multimedia_creation":2,"dig_mktg":3,"content_creation":3,"mktg_entrepreneurship":1}},{"text":"Coming up with a business idea to generate more money after pooling assets together","is_none":false,"weights":{"mgt_admin":1,"small_biz":3,"mktg_general":1,"mktg_entrepreneurship":3}},{"text":"Using Wave app to account for each transaction","is_none":false,"weights":{"fin_accounting":3,"tax":1,"mis":2,"corp_fin":1,"investment":1}},{"text":"Using equity to structure the group entity in line with contributions","is_none":false,"weights":{"hr":1,"small_biz":1,"fin_econ":3,"corp_fin":1,"investment":3,"mktg_entrepreneurship":1}},{"text":"None of the Above","is_none":true,"weights":{"fin_accounting":-1,"small_biz":-1,"advertising":-1,"multimedia_creation":-1,"dig_mktg":-1,"prof_selling":-1,"content_creation":-1,"mktg_entrepreneurship":-1}}]},{"id":"cp3_q15","text":"Which part of the Stock Picking Challenge felt most like your kind of work?","neg_signal":false,"is_mc":true,"select_one":true,"options":[{"text":"Researching companies to select stocks","is_none":false,"weights":{"fin_econ":2,"biz_analytics":1,"investment":3}},{"text":"Tracking performance of stocks over time","is_none":false,"weights":{"fin_econ":3,"corp_fin":1,"wealth_mgmt":3}},{"text":"Competing with other groups to strive to win","is_none":false,"weights":{"small_biz":1,"prof_selling":1,"mktg_entrepreneurship":1}},{"text":"Using real-time Bloomberg terminals to make timely decisions","is_none":false,"weights":{"fin_econ":3,"investment":3,"wealth_mgmt":1}},{"text":"Preparing and giving the presentation with your results","is_none":false,"weights":{"comm_general":3,"advertising":2,"pr":2,"multimedia_creation":1,"content_creation":1}},{"text":"None of the Above","is_none":true,"weights":{"comm_general":-1,"advertising":-1,"fin_econ":-1,"investment":-1,"wealth_mgmt":-1}}]},{"id":"cp3_q16","text":"Which part of the Advertising Challenge felt most like your kind of work?","neg_signal":false,"is_mc":true,"select_one":true,"options":[{"text":"Designing the creative (visuals, copy, video)","is_none":false,"weights":{"comm_general":1,"advertising":2,"video":3,"multimedia_creation":3,"dig_mktg":1,"mktg_general":1,"content_creation":3}},{"text":"Developing the strategy and target audience","is_none":false,"weights":{"mgt_admin":1,"small_biz":1,"advertising":3,"dig_mktg":2,"mktg_general":3,"mktg_entrepreneurship":2}},{"text":"Conducting customer interviews","is_none":false,"weights":{"hr":1,"small_biz":1,"comm_general":1,"advertising":1,"prof_selling":2,"mktg_general":1,"mktg_entrepreneurship":1}},{"text":"Tracking results and analyzing the data","is_none":false,"weights":{"mgt_admin":1,"mis":2,"advertising":2,"econ":2,"fin_econ":2,"biz_analytics":3,"dig_mktg":2,"cat_mgmt":3}},{"text":"None of the Above","is_none":true,"weights":{"advertising":-2,"multimedia_creation":-1,"mktg_general":-1,"content_creation":-1}}]},{"id":"cp3_q17","text":"Which part of the Data Detective Challenge felt most like your kind of work?","neg_signal":false,"is_mc":true,"select_one":true,"options":[{"text":"Identifying a problem to try to solve with data","is_none":false,"weights":{"mgt_admin":1,"mis":2,"econ":1,"biz_analytics":3,"cat_mgmt":2}},{"text":"Designing and planning the data collection","is_none":false,"weights":{"mgt_admin":1,"mis":3,"biz_analytics":1,"sup_chain":1,"cat_mgmt":1}},{"text":"Collecting the data in the field","is_none":false,"weights":{"small_biz":1,"mis":1,"econ":1,"biz_analytics":1,"sup_chain":2,"cat_mgmt":1,"mktg_entrepreneurship":1}},{"text":"Analyzing the data and coming up with recommendations","is_none":false,"weights":{"mis":2,"econ":1,"biz_analytics":3,"cat_mgmt":3}},{"text":"Presenting the recommendations to the client","is_none":false,"weights":{"mgt_admin":1,"comm_general":3,"advertising":2,"pr":2,"multimedia_creation":1,"biz_analytics":1,"prof_selling":2,"cat_mgmt":1,"content_creation":1}},{"text":"None of the Above","is_none":true,"weights":{"comm_general":-1,"biz_analytics":-1,"cat_mgmt":-1}}]}]},{"id":"cp4","number":4,"label":"Final Debrief","week":"End of Semester (Week 13)","context":"Missions complete. This is your final signal capture. Look back across the entire semester and answer based on your full experience.","freeText":"Based on this full semester, write your best guess: What major are you leaning toward, and what specifically from your experience this semester is driving that? This is just for you — be honest.","questions":[{"id":"cp4_q1","text":"Looking back at all your work, the tasks that gave you the MOST energy were primarily:","neg_signal":true,"low":"People-facing (selling, interviewing, presenting)","high":"Analysis-facing (data, numbers, research, systems)","weights":{"fin_accounting":2,"tax":1,"INVERT:hr":2,"INVERT:small_biz":1,"mis":3,"INVERT:comm_general":2,"INVERT:advertising":2,"INVERT:pr":3,"INVERT:multimedia_creation":3,"econ":2,"fin_econ":2,"corp_fin":2,"biz_analytics":3,"INVERT:prof_selling":3,"cat_mgmt":2,"INVERT:content_creation":3,"INVERT:mktg_entrepreneurship":1}},{"id":"cp4_q2","text":"The work environment that appeals most to you is:","neg_signal":true,"low":"Creative / expressive (making things, storytelling, designing)","high":"Structured / precise (systems, accuracy, optimization)","weights":{"fin_accounting":3,"tax":3,"mgt_admin":2,"mis":3,"INVERT:advertising":2,"INVERT:pr":2,"INVERT:video":3,"INVERT:multimedia_creation":3,"econ":1,"fin_econ":1,"corp_fin":2,"biz_analytics":2,"investment":1,"INVERT:mktg_general":1,"cat_mgmt":2,"INVERT:content_creation":3}},{"id":"cp4_q3","text":"How much did you enjoy working directly with real clients or real audiences — understanding their needs, solving their specific problem?","neg_signal":true,"low":"Prefer internal or analytical work","high":"Client-facing work is where I want to be","weights":{"hr":2,"small_biz":2,"comm_general":2,"advertising":2,"pr":3,"multimedia_creation":1,"prof_selling":3,"mktg_general":2,"content_creation":1,"mktg_entrepreneurship":2}},{"id":"cp4_q4","text":"Over the semester, your interest in financial topics — markets, investment, corporate money decisions — has been:","neg_signal":true,"low":"Low — not a fit for me","high":"High — I want to go deeper here","weights":{"fin_accounting":2,"tax":1,"econ":2,"fin_econ":3,"corp_fin":3,"biz_analytics":2,"investment":3,"wealth_mgmt":2}},{"id":"cp4_q5","text":"Based on your experiences this semester AND what you know about yourself from before, which of the following activities/skills do you genuinely enjoy? (Select all that apply)","neg_signal":false,"is_mc":true,"select_one":false,"options":[{"text":"Analyzing data and finding patterns in numbers","is_none":false,"weights":{"fin_accounting":1,"mis":2,"advertising":1,"econ":2,"fin_econ":2,"corp_fin":1,"biz_analytics":3,"sup_chain":1,"dig_mktg":1,"cat_mgmt":3}},{"text":"Tracking financial performance and understanding what drives it","is_none":false,"weights":{"fin_accounting":1,"mgt_admin":2,"small_biz":2,"econ":1,"fin_econ":2,"corp_fin":2,"biz_analytics":1,"investment":3,"wealth_mgmt":2,"mktg_entrepreneurship":1}},{"text":"Building models, spreadsheets, or structured systems to organize information","is_none":false,"weights":{"fin_accounting":1,"mis":3,"fin_econ":1,"corp_fin":1,"biz_analytics":3,"cat_mgmt":3}},{"text":"Developing strategy — figuring out the best approach before acting","is_none":false,"weights":{"mgt_admin":3,"small_biz":1,"healthcare_admin":2,"mis":1,"advertising":2,"econ":1,"fin_econ":1,"corp_fin":2,"biz_analytics":1,"investment":1,"mktg_general":2,"cat_mgmt":1,"mktg_entrepreneurship":1}},{"text":"Managing a project — coordinating people, timelines, and moving parts","is_none":false,"weights":{"mgt_admin":2,"hr":1,"small_biz":1,"healthcare_admin":2,"mis":2,"advertising":1,"multimedia_creation":1,"dig_mktg":1,"mktg_general":1,"content_creation":1,"mktg_entrepreneurship":1}},{"text":"Identifying a problem and designing a solution from scratch","is_none":false,"weights":{"mgt_admin":2,"small_biz":2,"mis":3,"advertising":1,"multimedia_creation":1,"econ":2,"fin_econ":2,"biz_analytics":2,"mktg_general":2,"cat_mgmt":2,"content_creation":1,"mktg_entrepreneurship":2}},{"text":"Persuading or selling — convincing someone to take an action","is_none":false,"weights":{"mgt_admin":1,"small_biz":3,"comm_general":2,"advertising":2,"wealth_mgmt":1,"prof_selling":3,"mktg_general":1,"mktg_entrepreneurship":3}},{"text":"Interviewing or talking to people to understand what they think or need","is_none":false,"weights":{"hr":1,"small_biz":1,"comm_general":1,"advertising":1,"mktg_general":1,"mktg_entrepreneurship":1}},{"text":"Presenting findings or pitching ideas to an audience","is_none":false,"weights":{"mgt_admin":1,"small_biz":1,"healthcare_admin":1,"comm_general":2,"advertising":2,"pr":2,"multimedia_creation":1,"prof_selling":2,"mktg_general":2,"content_creation":1,"mktg_entrepreneurship":1}},{"text":"Creating visual content — design, graphics, video, or photography","is_none":false,"weights":{"comm_general":1,"advertising":1,"video":3,"multimedia_creation":3,"dig_mktg":1,"content_creation":3}},{"text":"Writing — crafting messages, stories, or content that resonates","is_none":false,"weights":{"comm_general":1,"advertising":1,"pr":2,"video":1,"multimedia_creation":3,"dig_mktg":1,"prof_selling":1,"mktg_general":1,"content_creation":3}},{"text":"Building and managing a social media presence or digital campaign","is_none":false,"weights":{"advertising":2,"multimedia_creation":2,"dig_mktg":3,"content_creation":3,"mktg_entrepreneurship":2}},{"text":"Running something end-to-end — logistics, operations, making things work","is_none":false,"weights":{"small_biz":1,"mis":2,"agribiz":2,"sup_chain":3,"mktg_entrepreneurship":1}},{"text":"Making sense of a real-world situation using research and observation","is_none":false,"weights":{"mgt_admin":1,"small_biz":1,"mis":1,"advertising":1,"econ":2,"biz_analytics":2,"cat_mgmt":2,"mktg_entrepreneurship":1}}]},{"id":"cp4_q6","text":"Based on your experiences this semester AND what you know about yourself from before, which of the following activities/skills do you believe you are good at? (Select all that apply)","neg_signal":false,"is_mc":true,"select_one":false,"options":[{"text":"Analyzing data and finding patterns in numbers","is_none":false,"weights":{"fin_accounting":1,"mis":2,"advertising":1,"econ":2,"fin_econ":2,"corp_fin":1,"biz_analytics":3,"sup_chain":1,"dig_mktg":1,"cat_mgmt":3}},{"text":"Tracking financial performance and understanding what drives it","is_none":false,"weights":{"fin_accounting":1,"mgt_admin":2,"small_biz":2,"econ":1,"fin_econ":2,"corp_fin":2,"biz_analytics":1,"investment":3,"wealth_mgmt":2,"mktg_entrepreneurship":1}},{"text":"Building models, spreadsheets, or structured systems to organize information","is_none":false,"weights":{"fin_accounting":1,"mis":3,"fin_econ":1,"corp_fin":1,"biz_analytics":3,"cat_mgmt":3}},{"text":"Developing strategy — figuring out the best approach before acting","is_none":false,"weights":{"mgt_admin":3,"small_biz":1,"healthcare_admin":2,"mis":1,"advertising":2,"econ":1,"fin_econ":1,"corp_fin":2,"biz_analytics":1,"investment":1,"mktg_general":2,"cat_mgmt":1,"mktg_entrepreneurship":1}},{"text":"Managing a project — coordinating people, timelines, and moving parts","is_none":false,"weights":{"mgt_admin":2,"hr":1,"small_biz":1,"healthcare_admin":2,"mis":2,"advertising":1,"multimedia_creation":1,"dig_mktg":1,"mktg_general":1,"content_creation":1,"mktg_entrepreneurship":1}},{"text":"Identifying a problem and designing a solution from scratch","is_none":false,"weights":{"mgt_admin":2,"small_biz":2,"mis":3,"advertising":1,"multimedia_creation":1,"econ":2,"fin_econ":2,"biz_analytics":2,"mktg_general":2,"cat_mgmt":2,"content_creation":1,"mktg_entrepreneurship":2}},{"text":"Persuading or selling — convincing someone to take an action","is_none":false,"weights":{"mgt_admin":1,"small_biz":3,"comm_general":2,"advertising":2,"wealth_mgmt":1,"prof_selling":3,"mktg_general":1,"mktg_entrepreneurship":3}},{"text":"Interviewing or talking to people to understand what they think or need","is_none":false,"weights":{"hr":1,"small_biz":1,"comm_general":1,"advertising":1,"mktg_general":1,"mktg_entrepreneurship":1}},{"text":"Presenting findings or pitching ideas to an audience","is_none":false,"weights":{"mgt_admin":1,"small_biz":1,"healthcare_admin":1,"comm_general":2,"advertising":2,"pr":2,"multimedia_creation":1,"prof_selling":2,"mktg_general":2,"content_creation":1,"mktg_entrepreneurship":1}},{"text":"Creating visual content — design, graphics, video, or photography","is_none":false,"weights":{"comm_general":1,"advertising":1,"video":3,"multimedia_creation":3,"dig_mktg":1,"content_creation":3}},{"text":"Writing — crafting messages, stories, or content that resonates","is_none":false,"weights":{"comm_general":1,"advertising":1,"pr":2,"video":1,"multimedia_creation":3,"dig_mktg":1,"prof_selling":1,"mktg_general":1,"content_creation":3}},{"text":"Building and managing a social media presence or digital campaign","is_none":false,"weights":{"advertising":2,"multimedia_creation":2,"dig_mktg":3,"content_creation":3,"mktg_entrepreneurship":2}},{"text":"Running something end-to-end — logistics, operations, making things work","is_none":false,"weights":{"small_biz":1,"mis":2,"agribiz":2,"sup_chain":3,"mktg_entrepreneurship":1}},{"text":"Making sense of a real-world situation using research and observation","is_none":false,"weights":{"mgt_admin":1,"small_biz":1,"mis":1,"advertising":1,"econ":2,"biz_analytics":2,"cat_mgmt":2,"mktg_entrepreneurship":1}}]},{"id":"cp4_q7","text":"Thinking about the industry you'd most like to work in — which of the following appeals to you most?","neg_signal":false,"is_mc":true,"select_one":true,"options":[{"text":"Healthcare / Hospital Administration","is_none":false,"weights":{"mgt_admin":1,"healthcare_admin":3}},{"text":"Agriculture / Agribusiness","is_none":false,"weights":{"econ":1,"agribiz":3,"sup_chain":1}},{"text":"Financial Services (Banking, Investment, Insurance)","is_none":false,"weights":{"fin_econ":3,"corp_fin":2,"investment":3,"wealth_mgmt":2}},{"text":"Consumer Goods / Retail / Merchandising","is_none":false,"weights":{"advertising":1,"dig_mktg":1,"mktg_general":2,"cat_mgmt":3,"content_creation":1,"mktg_entrepreneurship":1}},{"text":"Other / No strong industry preference","is_none":true,"weights":{}}]},{"id":"cp4_q8","text":"To what extent do you like building unity, cohesion and morale in a team?","neg_signal":true,"low":"Not what I am best at","high":"I love it","weights":{"mgt_admin":2,"hr":3,"small_biz":1,"healthcare_admin":2,"comm_general":1,"advertising":1,"mktg_general":1,"mktg_entrepreneurship":1}},{"id":"cp4_q9","text":"How confident do you feel about the direction you're leaning for a major, based on everything you've experienced?","neg_signal":false,"low":"Still very uncertain","high":"I have a real sense of where I'm headed","weights":{}}]}]}
+</script>
+
+<script>
+// --------
+// DATA (loaded from #app-data script tag)
+// --------
+var _appData = JSON.parse(document.getElementById('app-data').textContent);
+var MAJORS = _appData.majors;
+var CHECKPOINTS = _appData.checkpoints;
+
+// --------
+// STATE
+// --------
+var state = { agent: null, answers: {}, completedCPs: [], ruledOut: [], ruledOutEmphases: [], activeCPIndex: 0 };
+
+// --------
+// PERSISTENCE (Firebase Firestore)
+// --------
+function getSemester() {
+  return (window._appConfig && window._appConfig.semester) ? window._appConfig.semester : 'winter2027';
+}
+
+function saveState() {
+  if (!state.agent) return;
+  // Save to Firestore
+  if (window._firebaseReady) {
+    var semester = getSemester();
+    var docRef = window._fsDoc(window._db, 'dossiers', semester, 'students', state.agent.id);
+    window._fsSetDoc(docRef, state).catch(function(e) {
+      console.error('Firestore save error:', e);
+    });
+  }
+  // Also save to localStorage as offline backup
+  try { localStorage.setItem('dossier_' + getSemester() + '_' + state.agent.id, JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState(id, callback) {
+  // Try Firestore first
+  if (window._firebaseReady) {
+    var semester = getSemester();
+    var docRef = window._fsDoc(window._db, 'dossiers', semester, 'students', id);
+    window._fsGetDoc(docRef).then(function(snap) {
+      if (snap.exists()) {
+        state = snap.data();
+        if (!state.ruledOutEmphases) state.ruledOutEmphases = [];
+        callback(true);
+      } else {
+        // Try localStorage fallback
+        var localLoaded = loadFromLocalStorage(id);
+        callback(localLoaded);
+      }
+    }).catch(function(e) {
+      console.warn('Firestore load error, trying localStorage:', e);
+      var localLoaded = loadFromLocalStorage(id);
+      callback(localLoaded);
+    });
+  } else {
+    // Firebase not ready, fall back to localStorage
+    var localLoaded = loadFromLocalStorage(id);
+    callback(localLoaded);
+  }
+}
+
+function loadFromLocalStorage(id) {
+  try {
+    var saved = localStorage.getItem('dossier_' + getSemester() + '_' + id);
+    if (saved) {
+      state = JSON.parse(saved);
+      if (!state.ruledOutEmphases) state.ruledOutEmphases = [];
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// Instructor: load all student dossiers for current semester
+function loadAllStudents(callback) {
+  if (!window._firebaseReady) { callback([]); return; }
+  var semester = getSemester();
+  var colRef = window._fsCollection(window._db, 'dossiers', semester, 'students');
+  window._fsGetDocs(colRef).then(function(snap) {
+    var students = [];
+    snap.forEach(function(d) { students.push(d.data()); });
+    callback(students);
+  }).catch(function(e) {
+    console.error('Error loading all students:', e);
+    callback([]);
+  });
+}
+
+// --------
+// SCORING ENGINE
+// --------
+function computeSignals() {
+  // Build flat list of all emphasis IDs
+  var empIds = [];
+  MAJORS.forEach(function(m) {
+    m.emphases.forEach(function(e) { empIds.push(e.id); });
+  });
+
+  var scores = {};
+  var maxScores = {};
+  empIds.forEach(function(id) { scores[id] = 0; maxScores[id] = 0; });
+
+  state.completedCPs.forEach(function(cpId) {
+    var cp = null;
+    for (var i = 0; i < CHECKPOINTS.length; i++) {
+      if (CHECKPOINTS[i].id === cpId) { cp = CHECKPOINTS[i]; break; }
+    }
+    if (!cp) return;
+    var ans = state.answers[cpId] || {};
+
+    cp.questions.forEach(function(q) {
+      if (q.is_mc) {
+        // MC: each selected option fires its weights directly (not normalized)
+        var selected = ans[q.id];
+        if (selected === undefined || selected === null) return;
+        // select_one stores an integer; select_all stores an array
+        var selArr = Array.isArray(selected) ? selected : [selected];
+        var isSelectAll = !q.select_one;
+
+        if (isSelectAll) {
+          // Option 4: capped-sum scoring for select-all questions.
+          // For each emphasis: score = min(sum of selected weights, highest available weight).
+          // Max = highest available weight (fixed ceiling, not inflated by number of selections).
+          // This means the question is always weighted equivalent to a single question.
+
+          // Step 1: find highest available weight per emphasis across ALL options
+          var ceilScores = {};  // highest available positive weight per emphasis
+          q.options.forEach(function(opt) {
+            Object.keys(opt.weights).forEach(function(key) {
+              var w = opt.weights[key];
+              if (w <= 0) return; // skip negatives (None options)
+              var isInvert = key.indexOf('INVERT:') === 0;
+              var eid = isInvert ? key.slice(7) : key;
+              if (scores[eid] === undefined) return;
+              if (!ceilScores[eid] || Math.abs(w) > ceilScores[eid]) {
+                ceilScores[eid] = Math.abs(w);
+              }
+            });
+          });
+
+          // Step 2: accumulate selected weights into a temporary sum per emphasis
+          var tempScores = {};
+          selArr.forEach(function(optIdx) {
+            var opt = q.options[optIdx];
+            if (!opt) return;
+            Object.keys(opt.weights).forEach(function(key) {
+              var w = opt.weights[key];
+              var isInvert = key.indexOf('INVERT:') === 0;
+              var eid = isInvert ? key.slice(7) : key;
+              if (scores[eid] === undefined) return;
+              if (!tempScores[eid]) tempScores[eid] = 0;
+              tempScores[eid] += (isInvert ? -w : w);
+            });
+          });
+
+          // Step 3: apply capped sum to scores; set max to ceiling
+          Object.keys(ceilScores).forEach(function(eid) {
+            var ceil = ceilScores[eid];
+            var raw = tempScores[eid] || 0;
+            // Cap positive contributions at ceiling; negatives pass through uncapped
+            var capped = raw >= 0 ? Math.min(raw, ceil) : Math.max(raw, -ceil);
+            scores[eid] += capped;
+            maxScores[eid] += ceil;
+          });
+
+        } else {
+          // select_one: original behavior unchanged
+          selArr.forEach(function(optIdx) {
+            var opt = q.options[optIdx];
+            if (!opt) return;
+            Object.keys(opt.weights).forEach(function(key) {
+              var w = opt.weights[key];
+              var isInvert = key.indexOf('INVERT:') === 0;
+              var eid = isInvert ? key.slice(7) : key;
+              if (scores[eid] === undefined) return;
+              if (isInvert) {
+                scores[eid] -= w;
+              } else {
+                scores[eid] += w;
+              }
+              maxScores[eid] += Math.abs(w);
+            });
+          });
+        }
+      } else {
+        // Scale question
+        var raw = ans[q.id];
+        if (raw === undefined || raw === null) return;
+        var score = parseInt(raw);
+        var norm;
+        if (q.neg_signal) {
+          norm = (score - 3) / 2; // maps 1->-1, 3->0, 5->+1
+        } else {
+          norm = (score - 1) / 4; // maps 1->0, 5->1
+        }
+        Object.keys(q.weights).forEach(function(key) {
+          var w = q.weights[key];
+          var isInvert = key.indexOf('INVERT:') === 0;
+          var eid = isInvert ? key.slice(7) : key;
+          if (scores[eid] === undefined) return;
+          var contrib = isInvert ? (-norm * w) : (norm * w);
+          scores[eid] += contrib;
+          maxScores[eid] += w; // max always uses full (positive) weight
+        });
+      }
+    });
+  });
+
+  // Compute per-emphasis percentage (clamped at 0 for display, raw for ranking)
+  var result = {};
+  MAJORS.forEach(function(m) {
+    var emphData = {};
+    var majorMax = -Infinity; // major score = MAX of non-ruled-out emphases
+
+    m.emphases.forEach(function(e) {
+      var raw = scores[e.id];
+      var mx = maxScores[e.id];
+      var pct = mx > 0 ? Math.round((raw / mx) * 100) : 0;
+      var displayPct = Math.max(0, pct);
+      emphData[e.id] = { pct: displayPct, raw: raw, max: mx };
+      // Only include in major score if not ruled out at emphasis level
+      var empRuled = state.ruledOutEmphases.indexOf(e.id) >= 0;
+      if (!empRuled && displayPct > majorMax) majorMax = displayPct;
+    });
+
+    if (majorMax === -Infinity) majorMax = 0;
+    result[m.id] = { pct: majorMax, emphases: emphData };
+  });
+  return result;
+}
+
+function sigLevel(pct) {
+  if (pct >= 65) return 'strong';
+  if (pct >= 40) return 'moderate';
+  return 'weak';
+}
+
+function fillClass(pct) {
+  if (pct < 30) return 'fill-low';
+  if (pct < 55) return 'fill-mid';
+  return 'fill-high';
+}
+
+// --------
+// HELPERS
+// --------
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildScaleButtons(cpId, qId, selectedVal, disabled) {
+  var html = '';
+  for (var v = 1; v <= 5; v++) {
+    var cls = 'scale-btn';
+    if (parseInt(selectedVal) === v) {
+      cls += disabled ? ' selected-filed' : ' selected';
+    }
+    var disAttr = disabled ? ' disabled' : '';
+    // Use data attributes -- NO inline string quoting of IDs in onclick
+    html += '<button class="' + cls + '"' + disAttr
+      + ' data-cp="' + cpId + '" data-q="' + qId + '" data-val="' + v + '"'
+      + (disabled ? '' : ' onclick="handleScaleClick(this)"')
+      + '>' + v + '</button>';
+  }
+  return html;
+}
+
+function buildMcButtons(cpId, qId, options, selectedVal, disabled, selectOne) {
+  // selectedVal: integer (select_one) or array (select_all)
+  var selSet = {};
+  if (Array.isArray(selectedVal)) {
+    selectedVal.forEach(function(i) { selSet[i] = true; });
+  } else if (selectedVal !== undefined && selectedVal !== null) {
+    selSet[selectedVal] = true;
+  }
+
+  var html = '';
+  options.forEach(function(opt, i) {
+    var isSel = !!selSet[i];
+    var cls = 'mc-btn' + (isSel ? ' selected' : '');
+    var disAttr = disabled ? ' disabled' : '';
+    var noneAttr = opt.is_none ? ' data-none="true"' : '';
+    var oneAttr = selectOne ? ' data-selectone="true"' : '';
+    html += '<button class="' + cls + '"' + disAttr + noneAttr + oneAttr
+      + ' data-cp="' + cpId + '" data-q="' + qId + '" data-val="' + i + '"'
+      + (disabled ? '' : ' onclick="handleMcClick(this)"')
+      + '>' + esc(opt.text) + '</button>';
+  });
+  return html;
+}
+
+function buildNavRow(idx) {
+  var prevOk = idx > 0;
+  var nextIdx = idx + 1;
+  var nextCp = CHECKPOINTS[nextIdx];
+  var nextOk = nextCp && (state.completedCPs.indexOf(nextCp.id) >= 0 || nextIdx <= state.completedCPs.length);
+  var prev = prevOk
+    ? '<button class="btn-secondary" data-navto="' + (idx - 1) + '" onclick="handleNav(this)">&#9664; PREV</button>'
+    : '<span></span>';
+  var next = '';
+  if (nextCp) {
+    next = nextOk
+      ? '<button class="btn-secondary" data-navto="' + nextIdx + '" onclick="handleNav(this)">NEXT &#9654;</button>'
+      : '<button class="btn-secondary" disabled>&#128274; NEXT</button>';
+  }
+  return '<div class="nav-row">' + prev + next + '</div>';
+}
+
+function buildQuestionHtml(cp, q, qi, ans, filed) {
+  var html = '<div class="question-block">';
+  var qtextCls = filed ? 'q-text dim' : 'q-text';
+  html += '<div class="' + qtextCls + '">' + (qi + 1) + '. ' + esc(q.text) + '</div>';
+
+  if (q.is_mc) {
+    var selectOne = !!q.select_one;
+    var label = selectOne ? 'SELECT ONE' : 'SELECT ALL THAT APPLY';
+    html += '<div class="mc-label">' + label + '</div>';
+    html += buildMcButtons(cp.id, q.id, q.options, ans[q.id], filed, selectOne);
+  } else {
+    html += '<div class="scale-wrap">'
+      + '<div class="scale-labels">'
+      + '<span class="scale-label-lo">1 &mdash; ' + esc(q.low) + '</span>'
+      + '<span class="scale-label-hi">' + esc(q.high) + ' &mdash; 5</span>'
+      + '</div>'
+      + '<div class="scale-buttons">' + buildScaleButtons(cp.id, q.id, ans[q.id], filed) + '</div>'
+      + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+// --------
+// INTERACTIONS (all use data attributes)
+// --------
+function handleScaleClick(btn) {
+  var cpId = btn.getAttribute('data-cp');
+  var qId = btn.getAttribute('data-q');
+  var val = parseInt(btn.getAttribute('data-val'));
+  if (!state.answers[cpId]) state.answers[cpId] = {};
+  state.answers[cpId][qId] = val;
+  saveState();
+  // Update button states without full re-render
+  var allBtns = document.querySelectorAll(
+    'button[data-cp="' + cpId + '"][data-q="' + qId + '"]'
+  );
+  allBtns.forEach(function(b) {
+    var v = parseInt(b.getAttribute('data-val'));
+    b.className = 'scale-btn' + (v === val ? ' selected' : '');
+  });
+}
+
+function handleMcClick(btn) {
+  var cpId = btn.getAttribute('data-cp');
+  var qId = btn.getAttribute('data-q');
+  var optIdx = parseInt(btn.getAttribute('data-val'));
+  var isNone = btn.getAttribute('data-none') === 'true';
+  var selectOne = btn.getAttribute('data-selectone') === 'true';
+
+  if (!state.answers[cpId]) state.answers[cpId] = {};
+
+  if (selectOne) {
+    // Select-one: clicking selected item deselects; clicking another selects it
+    var cur = state.answers[cpId][qId];
+    state.answers[cpId][qId] = (cur === optIdx) ? null : optIdx;
+  } else {
+    // Select-all
+    var curArr = state.answers[cpId][qId];
+    if (!Array.isArray(curArr)) curArr = [];
+
+    // Find None option index
+    var q = null;
+    for (var i = 0; i < CHECKPOINTS.length; i++) {
+      if (CHECKPOINTS[i].id === cpId) {
+        var qs = CHECKPOINTS[i].questions;
+        for (var j = 0; j < qs.length; j++) {
+          if (qs[j].id === qId) { q = qs[j]; break; }
+        }
+        break;
+      }
+    }
+    var noneIdx = -1;
+    if (q) {
+      q.options.forEach(function(o, oi) { if (o.is_none) noneIdx = oi; });
+    }
+
+    if (isNone) {
+      // None: toggle -- selecting clears all others
+      var wasSelected = curArr.indexOf(optIdx) >= 0;
+      curArr = wasSelected ? [] : [optIdx];
+    } else {
+      // Remove None if present
+      if (noneIdx >= 0) curArr = curArr.filter(function(x) { return x !== noneIdx; });
+      var pos = curArr.indexOf(optIdx);
+      if (pos >= 0) {
+        curArr.splice(pos, 1); // deselect
+      } else {
+        curArr.push(optIdx); // select
+      }
+    }
+    state.answers[cpId][qId] = curArr;
+  }
+
+  saveState();
+
+  // Update button display
+  var selected = state.answers[cpId][qId];
+  var selSet = {};
+  if (Array.isArray(selected)) {
+    selected.forEach(function(i) { selSet[i] = true; });
+  } else if (selected !== null && selected !== undefined) {
+    selSet[selected] = true;
+  }
+  var allBtns = document.querySelectorAll(
+    'button[data-cp="' + cpId + '"][data-q="' + qId + '"]'
+  );
+  allBtns.forEach(function(b) {
+    var v = parseInt(b.getAttribute('data-val'));
+    b.className = 'mc-btn' + (selSet[v] ? ' selected' : '');
+    if (b.getAttribute('data-none') === 'true') {
+      b.className += ''; // dashed style handled by CSS attribute selector
+    }
+  });
+}
+
+function handleNav(btn) {
+  var idx = parseInt(btn.getAttribute('data-navto'));
+  selectCP(idx);
+}
+
+function handleFreeText(cpId, val) {
+  if (!state.answers[cpId]) state.answers[cpId] = {};
+  state.answers[cpId].freeText = val;
+  saveState();
+}
+
+function handleFreeTextEl(el) {
+  handleFreeText(el.getAttribute('data-cp'), el.value);
+}
+
+function handleExpandToggle(btn) {
+  var majorId = btn.getAttribute('data-major');
+  var card = document.getElementById('major-' + majorId);
+  if (card) card.classList.toggle('collapsed');
+}
+
+function handleRuleOut(btn) {
+  var majorId = btn.getAttribute('data-major');
+  if (state.ruledOut.indexOf(majorId) < 0) {
+    state.ruledOut.push(majorId);
+    saveState();
+    renderSignalPanel();
+  }
+}
+
+function handleReinstate(btn) {
+  var majorId = btn.getAttribute('data-major');
+  state.ruledOut = state.ruledOut.filter(function(id) { return id !== majorId; });
+  saveState();
+  renderSignalPanel();
+}
+
+function handleRuleOutEmphasis(btn) {
+  var eid = btn.getAttribute('data-eid');
+  if (state.ruledOutEmphases.indexOf(eid) < 0) {
+    state.ruledOutEmphases.push(eid);
+    saveState();
+    renderSignalPanel();
+  }
+}
+
+function handleReinstateEmphasis(btn) {
+  var eid = btn.getAttribute('data-eid');
+  state.ruledOutEmphases = state.ruledOutEmphases.filter(function(id) { return id !== eid; });
+  saveState();
+  renderSignalPanel();
+}
+
+function handleSubmitCP(btn) {
+  var cpId = btn.getAttribute('data-cp');
+  var cp = null;
+  for (var i = 0; i < CHECKPOINTS.length; i++) {
+    if (CHECKPOINTS[i].id === cpId) { cp = CHECKPOINTS[i]; break; }
+  }
+  if (!cp) return;
+
+  var ans = state.answers[cpId] || {};
+  var unanswered = [];
+  cp.questions.forEach(function(q) {
+    if (!q.is_mc && (ans[q.id] === undefined || ans[q.id] === null)) {
+      unanswered.push(q.id);
+    } else if (q.is_mc && q.select_one && (ans[q.id] === undefined || ans[q.id] === null)) {
+      unanswered.push(q.id);
+    }
+  });
+  if (unanswered.length > 0) {
+    var scaleCount = 0, mcCount = 0;
+    cp.questions.forEach(function(q) {
+      if (unanswered.indexOf(q.id) >= 0) {
+        if (q.is_mc) mcCount++; else scaleCount++;
+      }
+    });
+    var parts = [];
+    if (scaleCount > 0) parts.push(scaleCount + ' scale question(s)');
+    if (mcCount > 0) parts.push(mcCount + ' multiple choice question(s)');
+    alert('Please answer all remaining questions before filing this checkpoint:\n' + parts.join(' and ') + ' still need a response.');
+    return;
+  }
+
+  if (state.completedCPs.indexOf(cpId) < 0) state.completedCPs.push(cpId);
+  // Advance to next uncompleted checkpoint
+  var nextIdx = -1;
+  for (var k = 0; k < CHECKPOINTS.length; k++) {
+    if (state.completedCPs.indexOf(CHECKPOINTS[k].id) < 0) { nextIdx = k; break; }
+  }
+  state.activeCPIndex = nextIdx >= 0 ? nextIdx : CHECKPOINTS.length - 1;
+  saveState();
+  renderApp();
+}
+
+function handleResetCP(btn) {
+  var cpId = btn.getAttribute('data-cp');
+  if (!confirm('Reset this checkpoint?\n\nYour answers will be erased. Any checkpoints filed after this one will also be reset.')) return;
+  var cpIdx = -1;
+  for (var i = 0; i < CHECKPOINTS.length; i++) {
+    if (CHECKPOINTS[i].id === cpId) { cpIdx = i; break; }
+  }
+  if (cpIdx < 0) return;
+  var toRemove = [];
+  for (var j = cpIdx; j < CHECKPOINTS.length; j++) toRemove.push(CHECKPOINTS[j].id);
+  state.completedCPs = state.completedCPs.filter(function(id) { return toRemove.indexOf(id) < 0; });
+  toRemove.forEach(function(id) { delete state.answers[id]; });
+  state.activeCPIndex = cpIdx;
+  saveState();
+  renderApp();
+}
+
+function selectCP(idx) {
+  var cp = CHECKPOINTS[idx];
+  if (!cp) return;
+  var isDone = state.completedCPs.indexOf(cp.id) >= 0;
+  var isLocked = !isDone && idx > state.completedCPs.length;
+  if (isLocked) return;
+  state.activeCPIndex = idx;
+  renderTimeline();
+  renderLeft();
+  document.getElementById('status-cp').textContent = 'CHECKPOINT: ' + cp.label.toUpperCase();
+}
+
+// --------
+// RENDER - TIMELINE
+// --------
+function renderTimeline() {
+  var html = '';
+  CHECKPOINTS.forEach(function(cp, i) {
+    var done = state.completedCPs.indexOf(cp.id) >= 0;
+    var isViewing = i === state.activeCPIndex;
+    var locked = !done && i > state.completedCPs.length;
+    var cls = locked ? 'locked' : done ? 'done' : 'active';
+    if (isViewing && !locked) cls += ' viewing';
+    var icon = done ? '&#10003;' : locked ? '&#128274;' : cp.number;
+    html += '<div class="cp-item ' + cls + '" data-cpidx="' + i + '" onclick="selectCP(' + i + ')">'
+      + '<div class="cp-dot">' + icon + '</div>'
+      + '<div class="cp-label">' + esc(cp.label) + '</div>'
+      + '<div class="cp-week">' + esc(cp.week) + '</div>'
+      + '</div>';
+  });
+  document.getElementById('timeline').innerHTML = html;
+}
+
+// --------
+// RENDER - LEFT PANEL
+// --------
+function renderLeft() {
+  var panel = document.getElementById('left-panel');
+  var cp = CHECKPOINTS[state.activeCPIndex];
+  var done = state.completedCPs.indexOf(cp.id) >= 0;
+  var locked = !done && state.activeCPIndex > state.completedCPs.length;
+  document.getElementById('status-cp').textContent = 'CHECKPOINT: ' + cp.label.toUpperCase();
+
+  if (locked) {
+    panel.innerHTML = '<div class="panel">'
+      + '<div class="locked-view"><div style="font-size:32px;opacity:.3">&#128274;</div>'
+      + '<div class="locked-text">CLASSIFIED &mdash; COMPLETE PRIOR CHECKPOINTS TO UNLOCK</div></div>'
+      + buildNavRow(state.activeCPIndex)
+      + '</div>';
+    return;
+  }
+
+  var ans = state.answers[cp.id] || {};
+
+  if (done) {
+    // FILED - read only
+    var qHtml = '';
+    cp.questions.forEach(function(q, qi) {
+      qHtml += buildQuestionHtml(cp, q, qi, ans, true);
+    });
+    var note = ans.freeText || '(no written reflection)';
+    panel.innerHTML = '<div class="panel">'
+      + '<div class="panel-header">'
+      + '<span class="panel-badge green">FILED</span>'
+      + '<span class="panel-title">' + esc(cp.label) + ' &mdash; ' + esc(cp.week) + '</span>'
+      + '<button class="btn-warn" style="margin-left:auto;" data-cp="' + cp.id + '" onclick="handleResetCP(this)">&#8634; RESET CHECKPOINT</button>'
+      + '</div>'
+      + '<div class="cp-context filed">' + esc(cp.context) + '</div>'
+      + qHtml
+      + '<div class="section-divider">Written reflection</div>'
+      + '<div style="background:var(--bg3);padding:16px;border:1px solid var(--border);font-size:13px;color:var(--text-dim);line-height:1.7;font-style:italic;">&ldquo;' + esc(note) + '&rdquo;</div>'
+      + buildNavRow(state.activeCPIndex)
+      + '</div>';
+    return;
+  }
+
+  // ACTIVE - editable
+  var qHtmlActive = '';
+  cp.questions.forEach(function(q, qi) {
+    qHtmlActive += buildQuestionHtml(cp, q, qi, ans, false);
+  });
+  panel.innerHTML = '<div class="panel">'
+    + '<div class="panel-header">'
+    + '<span class="panel-badge">ACTIVE</span>'
+    + '<span class="panel-title">' + esc(cp.label) + ' &mdash; ' + esc(cp.week) + '</span>'
+    + '</div>'
+    + '<div class="cp-context">' + esc(cp.context) + '</div>'
+    + qHtmlActive
+    + '<div class="section-divider">Written reflection</div>'
+    + '<div class="question-block">'
+    + '<div class="q-text">' + esc(cp.freeText) + '</div>'
+    + '<textarea class="field-textarea" id="ft-' + cp.id + '" placeholder="Write your thoughts here..."'
+    + ' data-cp="' + cp.id + '" oninput="handleFreeTextEl(this)">'
+    + esc(ans.freeText || '')
+    + '</textarea>'
+    + '</div>'
+    + '<div class="nav-row">'
+    + (state.activeCPIndex > 0
+        ? '<button class="btn-secondary" data-navto="' + (state.activeCPIndex - 1) + '" onclick="handleNav(this)">&#9664; PREV</button>'
+        : '<span></span>')
+    + '<button class="btn-primary" data-cp="' + cp.id + '" onclick="handleSubmitCP(this)">FILE CHECKPOINT &#9654;</button>'
+    + '</div>'
+    + '</div>';
+}
+
+// --------
+// RENDER - SIGNAL PANEL
+// --------
+function renderSignalPanel() {
+  var content = document.getElementById('signal-content');
+  if (state.completedCPs.length === 0) {
+    content.innerHTML = '<div class="no-signal">'
+      + '<div class="no-signal-icon">&#9711;</div>'
+      + '<div class="no-signal-text">SIGNAL PENDING &mdash; COMPLETE CHECKPOINT 1 TO INITIALIZE</div>'
+      + '</div>';
+    return;
+  }
+
+  var sigs = computeSignals();
+  var sorted = MAJORS.slice().sort(function(a, b) {
+    return sigs[b.id].pct - sigs[a.id].pct;
+  });
+  var cpCount = state.completedCPs.length;
+  var html = '<div class="signal-intro">'
+    + 'Based on ' + cpCount + ' checkpoint' + (cpCount > 1 ? 's' : '') + ' completed. '
+    + 'Expand/collapse each major. Low-signal majors can be ruled out below. You can always reinstate majors that have been ruled out if you later change your mind.'
+    + (state.completedCPs.indexOf('cp2') >= 0 ? ' After Checkpoint 2, you can also remove individual emphases within a major using the REMOVE button on each emphasis row.' : '')
+    + '</div>';
+
+  sorted.forEach(function(major) {
+    var sig = sigs[major.id];
+    var level = sigLevel(sig.pct);
+    var isRuled = state.ruledOut.indexOf(major.id) >= 0;
+    var isSuggested = !isRuled && sig.pct < 35;
+    var fc = fillClass(sig.pct);
+
+    // Emphasis rows
+    // Show emphasis rule-out controls only after CP3 is filed
+    var cp3Filed = state.completedCPs.indexOf('cp2') >= 0; // emphasis removal unlocks after CP2 (Week 8)
+    var emphHtml = '';
+    major.emphases.forEach(function(e) {
+      var ep = sig.emphases[e.id];
+      var epPct = ep ? ep.pct : 0;
+      var epFc = fillClass(epPct);
+      var empRuled = state.ruledOutEmphases.indexOf(e.id) >= 0;
+      var wrapCls = 'emphasis-row-wrap' + (empRuled ? ' emp-ruled' : '');
+
+      // Build the rule-out / reinstate control for this emphasis
+      var empCtrl = '';
+      if (cp3Filed) {
+        if (empRuled) {
+          empCtrl = '<span class="emp-ruled-badge">RULED OUT</span>'
+            + '&nbsp;<button class="emp-reinstate-btn" data-eid="' + e.id + '" onclick="handleReinstateEmphasis(this)">REINSTATE</button>';
+        } else {
+          empCtrl = '<button class="emp-rule-btn" data-eid="' + e.id + '" onclick="handleRuleOutEmphasis(this)">REMOVE</button>';
+        }
+      }
+
+      emphHtml += '<div class="' + wrapCls + '">'
+        + '<div class="emphasis-row">'
+        + '<div class="emphasis-name">' + esc(e.name) + '</div>'
+        + '<div class="emphasis-bar"><div class="emphasis-fill ' + (empRuled ? 'fill-low' : epFc) + '" style="width:' + (empRuled ? '0' : epPct) + '%"></div></div>'
+        + '<div class="emp-pct" style="font-family:var(--mono);font-size:10px;color:var(--text-faint);min-width:28px;text-align:right">' + (empRuled ? '--' : epPct + '%') + '</div>'
+        + (empCtrl ? '<div style="margin-left:8px;">' + empCtrl + '</div>' : '')
+        + '</div>'
+        + '<div class="career-examples">' + esc(e.careers.slice(0, 3).join(' . ')) + '</div>'
+        + '</div>';
+    });
+
+    // Rule-out row
+    var ruleHtml;
+    if (isRuled) {
+      ruleHtml = '<div class="rule-row">'
+        + '<span class="sig-badge sig-ruled" style="margin-right:8px;">RULED OUT</span>'
+        + '<span class="rule-hint muted" style="flex:1;">Previously removed from consideration</span>'
+        + '<button class="btn-reinstate" data-major="' + major.id + '" onclick="handleReinstate(this)">REINSTATE</button>'
+        + '</div>';
+    } else {
+      ruleHtml = '<div class="rule-row">'
+        + '<span class="rule-hint ' + (isSuggested ? 'warn' : 'muted') + '">'
+        + (isSuggested ? '&#9888; Low signal &mdash; consider ruling out' : 'Not a fit? Remove from consideration.')
+        + '</span>'
+        + '<button class="btn-rule" data-major="' + major.id + '" onclick="handleRuleOut(this)">RULE OUT</button>'
+        + '</div>';
+    }
+
+    var badgeCls = isRuled ? 'sig-ruled' : 'sig-' + level;
+    var badgeText = isRuled ? 'RULED OUT' : level.toUpperCase();
+
+    html += '<div class="major-card" id="major-' + major.id + (isRuled ? '" style="opacity:.55' : '') + '">'
+      + '<div class="major-header" data-major="' + major.id + '" onclick="handleExpandToggle(this)">'
+      + '<div class="major-name">' + esc(major.name) + '</div>'
+      + '<div class="major-score-bar"><div class="major-score-fill ' + fc + '" style="width:' + sig.pct + '%"></div></div>'
+      + '<div class="major-pct">' + sig.pct + '%</div>'
+      + '<div class="sig-badge ' + badgeCls + '">' + badgeText + '</div>'
+      + '<span class="expand-caret">&#9654;</span>'
+      + '</div>'
+      + '<div class="major-emphases">' + emphHtml + '</div>'
+      + ruleHtml
+      + '</div>';
+  });
+
+  content.innerHTML = html;
+}
+
+// --------
+// RENDER - HISTORY
+// --------
+function renderHistory() {
+  var panel = document.getElementById('history-panel');
+  var hasNotes = state.completedCPs.some(function(id) {
+    return (state.answers[id] || {}).freeText;
+  });
+  if (!hasNotes) { panel.innerHTML = ''; return; }
+
+  var html = '<div class="panel"><div class="panel-header"><span class="panel-badge green">FILED</span><span class="panel-title">Prior Reflections</span></div>';
+  state.completedCPs.forEach(function(cpId) {
+    var cp = null;
+    for (var i = 0; i < CHECKPOINTS.length; i++) {
+      if (CHECKPOINTS[i].id === cpId) { cp = CHECKPOINTS[i]; break; }
+    }
+    var note = (state.answers[cpId] || {}).freeText;
+    if (!cp || !note) return;
+    html += '<div class="history-item">'
+      + '<div class="history-cp-label">' + esc(cp.label) + ' &mdash; ' + esc(cp.week) + '</div>'
+      + '<div class="history-note">&ldquo;' + esc(note) + '&rdquo;</div>'
+      + '</div>';
+  });
+  html += '</div>';
+  panel.innerHTML = html;
+}
+
+// --------
+// RENDER - FULL APP
+// --------
+function renderApp() {
+  renderTimeline();
+  renderLeft();
+  renderSignalPanel();
+  renderHistory();
+  if (state.agent) {
+    var instrBtn = state.isInstructor
+    ? '<button class="btn-primary" style="margin-left:8px;font-size:11px;padding:5px 12px;" onclick="showExportPanel()">&#9660; EXPORT DATA</button>'
+    : '<button class="btn-signout" style="margin-left:8px;" onclick="showInstructorLogin()">INSTRUCTOR</button>';
+  document.getElementById('topbar-agent-label').innerHTML =
+      '<span class="agent-id-display">AGENT: ' + esc(state.agent.name.toUpperCase()) + ' &middot; ' + esc(state.agent.id) + '</span>'
+      + instrBtn
+      + '<button class="btn-warn" style="margin-left:8px;" onclick="resetDossier()">&#9888; RESET ALL</button>'
+      + '<button class="btn-secondary" style="margin-left:4px;font-size:10px;" onclick="downloadMyDossier()">&#8681; MY DOSSIER</button>'
+      + '<button class="btn-signout" style="margin-left:4px;" onclick="signOut()">SIGN OUT</button>';
+  }
+  document.getElementById('status-data').textContent = 'DATA: LOCAL . ' + state.completedCPs.length + '/' + CHECKPOINTS.length + ' CHECKPOINTS';
+  document.getElementById('status-cp').textContent = 'CHECKPOINT: ' + CHECKPOINTS[state.activeCPIndex].label.toUpperCase();
+}
+
+// --------
+// ONBOARDING / SESSION
+// --------
+function initAgent() {
+  var name = document.getElementById('agent-name').value.trim();
+  var id = document.getElementById('agent-id').value.trim().toLowerCase();
+  var section = document.getElementById('agent-section').value;
+  var errEl = document.getElementById('onboarding-error');
+  errEl.style.display = 'none';
+
+  if (!name) { errEl.textContent = 'Please enter your name.'; errEl.style.display = 'block'; return; }
+  if (!id) { errEl.textContent = 'Please enter your BYUI email.'; errEl.style.display = 'block'; return; }
+  if (!id.endsWith('@byui.edu')) { errEl.textContent = 'Please use your @byui.edu email address.'; errEl.style.display = 'block'; return; }
+  if (!section) { errEl.textContent = 'Please select your section.'; errEl.style.display = 'block'; return; }
+
+  var btn = document.getElementById('btn-activate');
+  btn.textContent = 'LOADING...';
+  btn.disabled = true;
+
+  loadState(id, function(found) {
+    if (!found) {
+      state = { agent: { name: name, id: id, section: section, created: new Date().toISOString() },
+                answers: {}, completedCPs: [], ruledOut: [], ruledOutEmphases: [], activeCPIndex: 0 };
+      saveState();
+    }
+    try { localStorage.setItem('dossier_last_id', id); } catch(e) {}
+    document.getElementById('onboarding').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    btn.textContent = 'ACTIVATE DOSSIER';
+    btn.disabled = false;
+    renderApp();
+  });
+}
+
+function initInstructor(pw) {
+  var configPw = window._appConfig ? window._appConfig.instructorPassword : '';
+  if (pw !== configPw) return false;
+  state.isInstructor = true;
+  return true;
+}
+
+
+function signOut() {
+  if (!confirm('Sign out? Your data is saved and will reload when you return with the same email.')) return;
+  try { localStorage.removeItem('dossier_last_id'); } catch(e) {}
+  state = { agent: null, answers: {}, completedCPs: [], ruledOut: [], ruledOutEmphases: [], activeCPIndex: 0 };
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('onboarding').style.display = 'block';
+  document.getElementById('topbar-agent-label').innerHTML = '<span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">AWAITING AGENT IDENTIFICATION</span>';
+  document.getElementById('agent-name').value = '';
+  document.getElementById('agent-id').value = '';
+  document.getElementById('agent-section').value = '';
+}
+
+function resetDossier() {
+  if (!confirm('RESET ENTIRE DOSSIER?\n\nThis will permanently erase ALL your answers and signal data. This cannot be undone.\n\nAre you sure?')) return;
+  if (!confirm('Final confirmation: delete everything and start over?')) return;
+  var agent = state.agent;
+  state = { agent: agent, answers: {}, completedCPs: [], ruledOut: [], ruledOutEmphases: [], activeCPIndex: 0 };
+  saveState();
+  renderApp();
+}
+
+// --------
+// INIT
+// --------
+document.getElementById('btn-activate').addEventListener('click', initAgent);
+
+window.onload = function() {
+  // Wait for Firebase config to be ready, then initialize
+  function startApp() {
+    // Populate sections dropdown from config
+    var sel = document.getElementById('agent-section');
+    var sections = (window._appConfig && window._appConfig.sections) ?
+      window._appConfig.sections :
+      ['Section 1 - MWF 9:00am', 'Section 2 - MWF 10:15am', 'Section 3 - MWF 11:30am'];
+    // Clear existing options except placeholder
+    while (sel.options.length > 1) sel.remove(1);
+    sections.forEach(function(s) {
+      var opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s;
+      sel.appendChild(opt);
+    });
+
+    // Auto-login if returning user
+    var lastId = null;
+    try { lastId = localStorage.getItem('dossier_last_id'); } catch(e) {}
+    if (lastId) {
+      loadState(lastId, function(found) {
+        if (found) {
+          document.getElementById('onboarding').style.display = 'none';
+          document.getElementById('app').style.display = 'block';
+          renderApp();
+        } else {
+          document.getElementById('onboarding').style.display = 'block';
+        }
+      });
+    } else {
+      document.getElementById('onboarding').style.display = 'block';
+    }
+  }
+
+  if (window._configReady) {
+    startApp();
+  } else {
+    window._onConfigReady = startApp;
+    // Fallback timeout in case Firebase is slow
+    setTimeout(function() {
+      if (!window._configReady) {
+        window._appConfig = {
+          semester: 'winter2027',
+          instructorPassword: 'Ethan-Hunt-BYUI151',
+          sections: ['Section 1 - MWF 9:00am', 'Section 2 - MWF 10:15am', 'Section 3 - MWF 11:30am']
+        };
+        window._configReady = true;
+        startApp();
+      }
+    }, 5000);
+  }
+};
+function showInstructorLogin() {
+  var modal = document.getElementById('instructor-modal');
+  modal.style.display = 'flex';
+  document.getElementById('instructor-pw').value = '';
+  document.getElementById('instructor-error').style.display = 'none';
+}
+
+function closeInstructorModal() {
+  document.getElementById('instructor-modal').style.display = 'none';
+}
+
+function submitInstructorLogin() {
+  var pw = document.getElementById('instructor-pw').value.trim();
+  var configPw = window._appConfig ? window._appConfig.instructorPassword : '';
+  if (pw !== configPw) {
+    var errEl = document.getElementById('instructor-error');
+    errEl.textContent = 'Incorrect password.';
+    errEl.style.display = 'block';
+    return;
+  }
+  state.isInstructor = true;
+  closeInstructorModal();
+  renderApp();
+}
+
+function showExportPanel() {
+  var panel = document.getElementById('export-panel');
+  panel.style.display = 'flex';
+  var sem = getSemester();
+  document.getElementById('export-semester-label').textContent = 'SEMESTER: ' + sem.toUpperCase();
+  document.getElementById('export-status').textContent = 'Loading student data...';
+  document.getElementById('export-preview').innerHTML = '';
+
+  loadAllStudents(function(students) {
+    document.getElementById('export-status').textContent =
+      students.length + ' student record' + (students.length !== 1 ? 's' : '') + ' found for ' + sem + '.';
+    if (students.length > 0) {
+      document.getElementById('export-preview').innerHTML =
+        '<div style="margin-top:8px;color:var(--green-dim);">Ready to export. Click EXPORT CSV to download.</div>';
+    }
+    window._exportStudents = students;
+  });
+}
+
+function closeExportPanel() {
+  document.getElementById('export-panel').style.display = 'none';
+}
+
+function exportCSV() {
+  var students = window._exportStudents || [];
+  if (students.length === 0) {
+    document.getElementById('export-status').textContent = 'No data to export.';
+    return;
+  }
+
+  var appData = JSON.parse(document.getElementById('app-data').textContent);
+  var majorIds = [];
+  var emphasisIds = [];
+  var emphasisNames = {};
+  var emphasisMajor = {};
+  appData.majors.forEach(function(m) {
+    majorIds.push(m.id);
+    m.emphases.forEach(function(e) {
+      emphasisIds.push(e.id);
+      emphasisNames[e.id] = e.name;
+      emphasisMajor[e.id] = m.name;
+    });
+  });
+
+  // Build question column descriptors
+  function shortText(t, n) {
+    return t.length > n ? t.slice(0, n) : t;
+  }
+
+  var qColDefs = []; // {type:'scale'|'select_one'|'select_all_option', cpId, qId, qText, optIdx?, optText?}
+  appData.checkpoints.forEach(function(cp) {
+    var cpLabel = cp.id.toUpperCase().replace('_', '');  // CP1, CP2...
+    cp.questions.forEach(function(q) {
+      var qLabel = q.id.toUpperCase().replace('_Q', '_Q'); // CP1_Q1 etc
+      if (q.is_mc) {
+        if (q.select_one) {
+          qColDefs.push({type:'select_one', cpId:cp.id, qId:q.id,
+            header: qLabel + ' - ' + shortText(q.text, 40) + ' (selected)',
+            options: q.options});
+        } else {
+          var desc = q.id === 'cp4_q5' ? 'Enjoy' : q.id === 'cp4_q6' ? 'Good At' : shortText(q.text, 20);
+          q.options.forEach(function(opt, oi) {
+            qColDefs.push({type:'select_all_option', cpId:cp.id, qId:q.id, optIdx:oi,
+              header: qLabel + ' - ' + desc + ': ' + shortText(opt.text, 35) + ' (Y/N)'});
+          });
+        }
+      } else {
+        qColDefs.push({type:'scale', cpId:cp.id, qId:q.id,
+          header: qLabel + ' - ' + shortText(q.text, 40) + ' (1-5)'});
+      }
+    });
+  });
+
+  // Build headers
+  var headers = ['Name','Email','Section','Created Date','Semester',
+    'Checkpoints Completed','Ruled Out Majors','Ruled Out Emphases'];
+  majorIds.forEach(function(mid) {
+    var mname = appData.majors.filter(function(m){return m.id===mid;})[0].name;
+    headers.push(mname + ' - Major %');
+  });
+  emphasisIds.forEach(function(eid) {
+    var dup = emphasisIds.filter(function(x) { return emphasisNames[x] === emphasisNames[eid]; }).length > 1;
+    headers.push(emphasisNames[eid] + (dup ? ' (' + emphasisMajor[eid] + ')' : '') + ' %');
+  });
+  qColDefs.forEach(function(def) { headers.push(def.header); });
+  appData.checkpoints.forEach(function(cp) { headers.push(cp.id.toUpperCase() + ' Reflection'); });
+
+  var rows = [headers];
+  var sem = getSemester();
+
+  students.forEach(function(s) {
+    if (!s.agent) return;
+
+    // Compute signals for this student by temporarily swapping state
+    var savedState = state;
+    state = s;
+    if (!state.ruledOutEmphases) state.ruledOutEmphases = [];
+    var sigs = computeSignals();
+    state = savedState;
+
+    var row = [
+      s.agent.name || '',
+      s.agent.id || '',
+      s.agent.section || '',
+      s.agent.created ? s.agent.created.slice(0,10) : '',
+      sem,
+      (s.completedCPs || []).length,
+      (s.ruledOut || []).join('; '),
+      (s.ruledOutEmphases || []).join('; ')
+    ];
+
+    // Major % columns
+    majorIds.forEach(function(mid) {
+      row.push(sigs[mid] ? Math.round(sigs[mid].pct) : 0);
+    });
+
+    // Emphasis % columns
+    emphasisIds.forEach(function(eid) {
+      var found = null;
+      Object.keys(sigs).forEach(function(mid) {
+        if (sigs[mid].emphases && sigs[mid].emphases[eid]) found = sigs[mid].emphases[eid];
+      });
+      row.push(found ? Math.round(found.pct) : 0);
+    });
+
+    // Per-question columns
+    qColDefs.forEach(function(def) {
+      var ans = s.answers && s.answers[def.cpId] ? s.answers[def.cpId] : {};
+      var val = ans[def.qId];
+      if (def.type === 'scale') {
+        row.push(val !== undefined && val !== null ? val : '');
+      } else if (def.type === 'select_one') {
+        if (val !== undefined && val !== null && def.options[val]) {
+          row.push(def.options[val].text);
+        } else {
+          row.push('');
+        }
+      } else if (def.type === 'select_all_option') {
+        var cpDone = (s.completedCPs || []).indexOf(def.cpId) >= 0;
+        if (!cpDone) {
+          row.push('');
+        } else {
+          var arr = Array.isArray(val) ? val : [];
+          row.push(arr.indexOf(def.optIdx) >= 0 ? 'Y' : 'N');
+        }
+      }
+    });
+
+    // Reflection columns
+    appData.checkpoints.map(function(cp) { return cp.id; }).forEach(function(cpId) {
+      var note = s.answers && s.answers[cpId] ? (s.answers[cpId].freeText || '') : '';
+      row.push(note);
+    });
+
+    rows.push(row);
+  });
+
+  // Build CSV string
+  var csv = rows.map(function(row) {
+    return row.map(function(cell) {
+      var c = String(cell).replace(/"/g, '""');
+      return (c.indexOf(',') >= 0 || c.indexOf('"') >= 0 || c.indexOf('\n') >= 0) ? '"' + c + '"' : c;
+    }).join(',');
+  }).join('\n');
+
+  // Trigger download
+  var blob = new Blob([csv], {type: 'text/csv'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'agent-dossier-export-' + sem + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById('export-status').textContent = 'Exported ' + (rows.length - 1) + ' records.';
+}
+
+// Student print/download dossier
+function downloadMyDossier() {
+  var appData = JSON.parse(document.getElementById('app-data').textContent);
+  var sigs = computeSignals();
+
+  // Sort majors by score
+  var sortedMajors = appData.majors.slice().sort(function(a,b) {
+    return sigs[b.id].pct - sigs[a.id].pct;
+  });
+
+  var name = state.agent ? state.agent.name : 'Agent';
+  var sem = getSemester();
+  var date = new Date().toLocaleDateString();
+  var cpsDone = (state.completedCPs || []).length;
+
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">';
+  html += '<title>Agent Dossier - ' + name + '</title>';
+  html += '<style>';
+  html += 'body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:0 24px;color:#222;}';
+  html += 'h1{font-size:22px;border-bottom:2px solid #222;padding-bottom:8px;}';
+  html += 'h2{font-size:16px;margin-top:24px;margin-bottom:4px;}';
+  html += 'h3{font-size:13px;font-weight:bold;margin:12px 0 4px;color:#444;}';
+  html += '.meta{font-size:12px;color:#666;margin-bottom:24px;}';
+  html += '.major-block{margin-bottom:16px;padding:12px;border:1px solid #ccc;border-radius:4px;}';
+  html += '.major-name{font-size:15px;font-weight:bold;}';
+  html += '.major-pct{font-size:20px;font-weight:bold;float:right;color:#007a55;}';
+  html += '.major-ruled{opacity:0.5;font-style:italic;}';
+  html += '.emp-row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-top:1px solid #eee;}';
+  html += '.emp-ruled{opacity:0.4;text-decoration:line-through;}';
+  html += '.reflection-block{background:#f8f8f8;border-left:3px solid #007a55;padding:10px 14px;margin:8px 0;font-style:italic;font-size:13px;}';
+  html += '.section-head{font-size:14px;font-weight:bold;margin:28px 0 10px;border-bottom:1px solid #ccc;padding-bottom:4px;text-transform:uppercase;letter-spacing:1px;color:#555;}';
+  html += '@media print{body{margin:20px;}button{display:none;}}';
+  html += '</style></head><body>';
+  html += '<h1>AGENT DOSSIER &mdash; Career Signal Report</h1>';
+  html += '<div class="meta">Agent: <b>' + name + '</b> &nbsp;|&nbsp; ';
+  html += 'Email: ' + (state.agent ? state.agent.id : '') + ' &nbsp;|&nbsp; ';
+  html += 'Section: ' + (state.agent ? state.agent.section : '') + ' &nbsp;|&nbsp; ';
+  html += 'Semester: ' + sem + ' &nbsp;|&nbsp; ';
+  html += 'Generated: ' + date + ' &nbsp;|&nbsp; ';
+  html += 'Checkpoints Filed: ' + cpsDone + '/' + appData.checkpoints.length + '</div>';
+
+  html += '<div class="section-head">Career Path Signal</div>';
+
+  sortedMajors.forEach(function(major) {
+    var sig = sigs[major.id];
+    var isRuled = (state.ruledOut || []).indexOf(major.id) >= 0;
+    html += '<div class="major-block' + (isRuled ? ' major-ruled' : '') + '">';
+    html += '<div><span class="major-name">' + major.name + (isRuled ? ' [RULED OUT]' : '') + '</span>';
+    html += '<span class="major-pct">' + sig.pct + '%</span></div>';
+    html += '<div style="clear:both;height:4px;"></div>';
+    major.emphases.forEach(function(e) {
+      var ep = sig.emphases[e.id];
+      var empRuled = (state.ruledOutEmphases || []).indexOf(e.id) >= 0;
+      html += '<div class="emp-row' + (empRuled ? ' emp-ruled' : '') + '">';
+      html += '<span>' + e.name + (empRuled ? ' [removed]' : '') + '</span>';
+      html += '<span>' + (empRuled ? '--' : ep.pct + '%') + '</span></div>';
+    });
+    html += '</div>';
+  });
+
+  html += '<div class="section-head">Checkpoint Reflections</div>';
+  appData.checkpoints.forEach(function(cp) {
+    var note = state.answers && state.answers[cp.id] ? (state.answers[cp.id].freeText || '') : '';
+    if (!note) return;
+    html += '<h3>' + cp.label + ' &mdash; ' + cp.week + '</h3>';
+    html += '<div class="reflection-block">' + note.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>';
+  });
+
+  html += '<p style="margin-top:32px;font-size:11px;color:#999;">Generated by Agent Dossier &mdash; CBC 151 Mission Impossible &mdash; BYUI</p>';
+  html += '</body></html>';
+
+  var blob = new Blob([html], {type:'text/html'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'my-agent-dossier-' + sem + '.html';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
